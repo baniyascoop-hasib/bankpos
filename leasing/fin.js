@@ -15,7 +15,7 @@ Object.assign(T.en, {
   amountsOnly: 'Amounts only: cheque numbers, banks and scans stay in the office app.',
   bncTitle: 'Bounced & on hold', bncSub: 'Biggest first · after payments received', baniyas: 'Baniyas', alresala: 'Al Resala', moreTenants: '+ {n} more tenants', chqs: '{n} cheques', chq1: '1 cheque',
   incTitle: 'Rental income', incSub: 'Recognised month by month · {y}', yearK: 'Year {y}', toMonth: 'To {m}', perMonthK: 'Per month', byMonth: 'By month', recognised: 'Recognised',
-  stillToCome: 'Still to come', openingK: 'Opening 01-Jan-{y}', openingSub: 'Rent received in advance, from the audit file', recognisedIn: 'Recognised in {y}', invoicedIn: 'Invoiced in {y}',
+  stillToCome: 'Still to come', openingK: 'Opening 01-Jan-{y}', openingSub: 'Rent received in advance, from the audit file', recognisedIn: 'Recognised in {y}', adjRow: 'Adjustments, not by month', invoicedIn: 'Invoiced in {y}',
   invoicedSub: 'VAT Invoicing', closingK: 'Closing 31-Dec-{y}', closingSub: 'Received in advance at year end', openingMissing: 'Opening balances from the audit file are not in yet, so the opening and closing balances are not shown.',
   byProperty: 'By property', baseYear: 'Balances as in the audit file for {y}.',
   depTitle: 'Security deposits', depSub: 'Held for tenants · from the audit file and the Daisy files', held: 'Held', leftHeld: 'Tenants left, deposit still held', leftHeldSub: 'Refund, deduct or forfeit · {a}',
@@ -43,7 +43,7 @@ Object.assign(T.ar, {
   amountsOnly: 'المبالغ فقط: أرقام الشيكات والبنوك والصور تبقى في تطبيق المكتب.',
   bncTitle: 'المرتجعة والمعلّقة', bncSub: 'الأكبر أولاً · بعد خصم ما سُدِّد', baniyas: 'بني ياس', alresala: 'الرسالة', moreTenants: '+ {n} مستأجرين آخرين', chqs: '{n} شيكات', chq1: 'شيك واحد',
   incTitle: 'إيرادات الإيجار', incSub: 'المعترف بها شهرياً · {y}', yearK: 'سنة {y}', toMonth: 'حتى {m}', perMonthK: 'شهرياً', byMonth: 'حسب الشهر', recognised: 'معترف بها',
-  stillToCome: 'متبقية', openingK: 'الرصيد الافتتاحي 01-01-{y}', openingSub: 'إيجار مقبوض مقدماً، من ملف التدقيق', recognisedIn: 'المعترف بها في {y}', invoicedIn: 'المفوترة في {y}',
+  stillToCome: 'متبقية', openingK: 'الرصيد الافتتاحي 01-01-{y}', openingSub: 'إيجار مقبوض مقدماً، من ملف التدقيق', recognisedIn: 'المعترف بها في {y}', adjRow: 'تسويات غير موزعة على الأشهر', invoicedIn: 'المفوترة في {y}',
   invoicedSub: 'فواتير ضريبة القيمة المضافة', closingK: 'الرصيد الختامي 31-12-{y}', closingSub: 'مقبوض مقدماً في نهاية السنة', openingMissing: 'لم تُدخَل الأرصدة الافتتاحية من ملف التدقيق بعد، لذلك لا تظهر الأرصدة الافتتاحية والختامية.',
   byProperty: 'حسب العقار', baseYear: 'الأرصدة كما في ملف التدقيق لسنة {y}.',
   depTitle: 'تأمينات المستأجرين', depSub: 'محتفظ بها للمستأجرين · من ملف التدقيق وملفات ديزي', held: 'المحتفظ به', leftHeld: 'مستأجرون غادروا ولا يزال التأمين لدينا', leftHeldSub: 'رد أو خصم أو مصادرة · {a}',
@@ -136,18 +136,18 @@ function incomeScreen() {
   const F = FIN(); if (!F) return head(t('incTitle'), '', '#more') + noFin();
   const years = Object.keys(F.income).sort(), y = view.year && F.income[view.year] ? view.year : (F.income[F.as_of.slice(0, 4)] ? F.as_of.slice(0, 4) : years[years.length - 1]);
   const Y = F.income[y], cs = cosOf();
-  const months = Array.from({length: 12}, (_, i) => cs.reduce((s, c) => s + (Y.co[c].months[i] || 0), 0)), tot = months.reduce((s, x) => s + x, 0);
+  const months = Array.from({length: 12}, (_, i) => cs.reduce((s, c) => s + (Y.co[c].months[i] || 0), 0)), adj = cs.reduce((s, c) => s + (Y.co[c].adj || 0), 0), tot = months.reduce((s, x) => s + x, 0) + adj;
   const cur = F.as_of.slice(0, 4) === y ? +F.as_of.slice(5, 7) - 1 : y < F.as_of.slice(0, 4) ? 12 : 0;   // months before this one are past
-  const toNow = months.slice(0, cur).reduce((s, x) => s + x, 0);
+  const toNow = months.slice(0, cur).reduce((s, x) => s + x, 0) + adj;
   const seg = `<div class="seg full" style="grid-template-columns:repeat(${years.length},minmax(0,1fr))">${years.map(k => `<button class="${k === y ? 'on' : ''}" onclick="view.year='${k}';render()">${k}</button>`).join('')}</div>`;
-  const coCard = c => { const p = Y.co[c], rec = p.months.reduce((s, x) => s + x, 0);
+  const coCard = c => { const p = Y.co[c], rec = p.months.reduce((s, x) => s + x, 0) + (p.adj || 0);
     return `<div class="sec"><div class="sec-h">${t(c + 'full')}</div><div class="card">${p.opening_ok ? ROW(t('openingK', {y}), t('openingSub'), NUMR(p.open)) : ''}${ROW(t('recognisedIn', {y}), '', NUMR(rec))}
       ${!Y.is_base && p.billed ? ROW(t('invoicedIn', {y}), t('invoicedSub'), NUMR(p.billed)) : ''}${p.opening_ok ? ROW(t('closingK', {y}), t('closingSub'), NUMR(p.close)) : `<div class="row note">${t('openingMissing')}</div>`}</div></div>`; };
   const props = Y.props.filter(x => cs.includes(x[0]));
   return head(t('incTitle'), t('incSub', {y}), null, coSeg() + seg + `<div class="kpis"><div><small>${t('yearK', {y})}</small><b class="num">${fmtM(tot)}</b></div><div><small>${cur > 0 && cur < 12 ? t('toMonth', {m: monName(y + '-' + String(cur).padStart(2, '0'))}) : t('recognised')}</small><b class="num">${fmtM(cur ? toNow : 0)}</b></div><div><small>${t('perMonthK')}</small><b class="num">${fmtM(tot / 12)}</b></div></div>`)
     .replace(topBar(), `<a class="back" href="#more">${chev()}${t('more')}</a>`) + `<div class="wrap">
     <div class="sec"><div class="sec-h">${t('byMonth')}</div><div class="card pad">${mbars(months.map((v, i) => ({v, label: monName(y + '-' + String(i + 1).padStart(2, '0')).slice(0, 3), colour: i < cur ? STATUS_COLOUR.leased : STATUS_COLOUR.confirmed})))}
-      <div class="legend" style="margin-top:6px"><span><i style="background:${STATUS_COLOUR.leased}"></i>${t('recognised')}</span><span><i style="background:${STATUS_COLOUR.confirmed}"></i>${t('stillToCome')}</span></div></div></div>
+      <div class="legend" style="margin-top:6px"><span><i style="background:${STATUS_COLOUR.leased}"></i>${t('recognised')}</span><span><i style="background:${STATUS_COLOUR.confirmed}"></i>${t('stillToCome')}</span></div></div>${Math.abs(adj) > .005 ? `<div class="card" style="margin-top:8px">${ROW(t('adjRow'), '', NUMR(adj))}</div>` : ''}</div>
     ${Y.is_base ? `<div class="note">${t('baseYear', {y})}</div>` : ''}
     ${cs.map(coCard).join('')}
     <div class="sec"><div class="sec-h">${t('byProperty')}</div><div class="card">${props.map(([c, k, v]) => ROW(esc(pname(k)), t(c), NUMR(v))).join('') || `<div class="row muted">${t('nothing')}</div>`}</div></div></div>`;
