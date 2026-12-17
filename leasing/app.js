@@ -3,7 +3,7 @@
 const T = {
   en: {
     org: 'Properties & Leasing', orgSub: 'Baniyas · Al Resala', all: 'All', BAN: 'Baniyas', ALR: 'Al Resala',
-    BANfull: 'Baniyas Cooperative', ALRfull: 'Al Resala Investment', rentRoll: 'Annual rent roll · live leases · as of {d}',
+    BANfull: 'Baniyas Cooperative', ALRfull: 'Al Resala Investment', rentRoll: 'Yearly rent in the contracts', rentRollNote: 'A full year of rent on the contracts in force today. This is not the income of the year.',
     aed: 'AED', propsUnits: '{p} properties · {u} leasable units', occupancy: 'Occupancy', leased: 'Leased', expired: 'Expired',
     vacant: 'Vacant', notready: 'Not ready', soon: 'Ends ≤ 90 days', ended: 'End date passed', fitout: 'Under fit-out', confirmed: 'Signed, not open',
     none: 'No register record', attention: 'Needs attention', expiredNR: '{n} expired, not renewed', atRisk: 'Rent at risk', endIn90: '{n} leases end in 90 days',
@@ -37,7 +37,7 @@ const T = {
   },
   ar: {
     org: 'العقارات والتأجير', orgSub: 'بني ياس · الرسالة', all: 'الكل', BAN: 'بني ياس', ALR: 'الرسالة',
-    BANfull: 'جمعية بني ياس التعاونية', ALRfull: 'الرسالة للاستثمار', rentRoll: 'إجمالي الإيجار السنوي · العقود السارية · حتى {d}',
+    BANfull: 'جمعية بني ياس التعاونية', ALRfull: 'الرسالة للاستثمار', rentRoll: 'الإيجار السنوي في العقود', rentRollNote: 'إيجار سنة كاملة للعقود السارية اليوم، وليس إيراد السنة.',
     aed: 'درهم', propsUnits: '{p} عقارات · {u} وحدة قابلة للتأجير', occupancy: 'نسبة الإشغال', leased: 'مؤجرة', expired: 'منتهية',
     vacant: 'شاغرة', notready: 'غير جاهزة', soon: 'تنتهي خلال 90 يوماً', ended: 'انتهى تاريخ العقد', fitout: 'قيد التجهيز', confirmed: 'موقّع ولم يفتتح',
     none: 'غير مسجلة في السجل', attention: 'يتطلب المتابعة', expiredNR: '{n} عقود منتهية غير مجددة', atRisk: 'إيجار معرّض للخطر', endIn90: '{n} عقداً تنتهي خلال 90 يوماً',
@@ -157,8 +157,7 @@ function home() {
   const occW = k => (s[k] / s.n * 100).toFixed(2) + '%';
   const coRow = c => { const x = stats(units(c)), np = D.properties.filter(p => p.company === c && D.units.some(u => u.property === p.key)).length;
     return `<a class="row" href="#properties" onclick="setCo('${c}', true)"><div class="l"><b>${t(c + 'full')}</b><small>${t('ofLeased', {p: np, l: x.leased, u: x.n, o: pct(x.leased, x.n)})}</small></div><div class="r">${N(x.rent)}</div></a>`; };
-  return `<div class="top hero">${topBar()}${coSeg()}<div class="hero-total"><small>${t('rentRoll', {d: dstr(D.as_of)})}</small>
-      <div class="big">${t('aed')} ${N(s.rent)}</div><div class="sub">${t('propsUnits', {p: props.length, u: s.n})}</div></div></div>
+  return `<div class="top hero">${topBar()}${coSeg()}${homeIncome()}</div>
     <div class="float"><div class="sec-h"><span style="font-size:13px">${t('occupancy')}</span><b class="num" style="font-size:22px">${pct(s.leased, s.n)}</b></div>
       <div class="meter" style="height:12px"><i style="width:${occW('leased')};background:${STATUS_COLOUR.leased}"></i><i style="width:${occW('expired')};background:${STATUS_COLOUR.expired}"></i><i style="width:${occW('vacant')};background:#D99A1E"></i><i style="width:${occW('notready')};background:${STATUS_COLOUR.notready}"></i></div>
       <div class="counts"><div><b class="num">${s.leased}</b>${t('leased')}</div><div><b class="num" style="color:var(--red)">${s.expired}</b>${t('expired')}</div><div><b class="num" style="color:var(--amber)">${s.vacant}</b>${t('vacant')}</div><div><b class="num">${s.notready}</b>${t('notready')}</div></div></div>
@@ -169,7 +168,7 @@ function home() {
         <a class="alert white" href="#vacancy"><div><b>${t('vacantUnits', {n: s.vacant})}</b><small>${t('budgetYear', {a: fmt(s.vacantBudget)})}</small></div><div class="r">${fwd()}</div></a>
         ${homeFinAlerts() || `<a class="alert white" href="#collections"><div><b>${t('overdue')}</b><small>${t('notConnected')}</small></div><div class="r">—</div></a>`}</div>
       ${homeMonthCard()}
-      ${co === 'ALL' ? `<div class="sec"><div class="sec-h">${t('byCompany')}<a href="#properties">${t('allProps')}</a></div><div class="card">${coRow('BAN')}${coRow('ALR')}</div></div>` : ''}
+      <div class="sec"><div class="sec-h">${t('rentRoll')}<a href="#properties">${t('allProps')}</a></div><div class="card">${co === 'ALL' ? coRow('BAN') + coRow('ALR') : coRow(co)}</div><div class="note">${t('rentRollNote')}</div></div>
       <div class="note">${t('dataFrom', {f: esc(D.file), t: dstr(D.imported_at.slice(0, 10))})}</div>
     </div>`;
 }

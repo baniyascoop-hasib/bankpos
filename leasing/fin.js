@@ -15,7 +15,7 @@ Object.assign(T.en, {
   amountsOnly: 'Amounts only: cheque numbers, banks and scans stay in the office app.',
   bncTitle: 'Bounced & on hold', bncSub: 'Biggest first · after payments received', baniyas: 'Baniyas', alresala: 'Al Resala', moreTenants: '+ {n} more tenants', chqs: '{n} cheques', chq1: '1 cheque',
   incTitle: 'Rental income', incSub: 'Recognised month by month · {y}', yearK: 'Year {y}', toMonth: 'To {m}', perMonthK: 'Per month', byMonth: 'By month', recognised: 'Recognised',
-  stillToCome: 'Still to come', openingK: 'Opening 01-Jan-{y}', openingSub: 'Rent received in advance, from the audit file', recognisedIn: 'Recognised in {y}', adjRow: 'Adjustments, not by month', invoicedIn: 'Invoiced in {y}',
+  stillToCome: 'Still to come', openingK: 'Opening 01-Jan-{y}', openingSub: 'Rent received in advance, from the audit file', plIncome: 'Rental income {y}', plIncomeAlr: 'Al Resala rental income {y}', plSame: 'As in the P&amp;L', plMoved: 'As in the P&amp;L. The app has changed since', plNoBan: 'Baniyas is not included yet', plNone: 'Not agreed yet', plNoneSub: 'Shown here once it agrees with the P&amp;L', inclBan: 'Includes Baniyas {a}, not yet agreed with the P&amp;L.', recognisedIn: 'Recognised in {y}', adjRow: 'Adjustments, not by month', invoicedIn: 'Invoiced in {y}',
   invoicedSub: 'VAT Invoicing', closingK: 'Closing 31-Dec-{y}', closingSub: 'Received in advance at year end', openingMissing: 'Opening balances from the audit file are not in yet, so the opening and closing balances are not shown.',
   byProperty: 'By property', baseYear: 'Balances as in the audit file for {y}.',
   depTitle: 'Security deposits', depSub: 'Held for tenants · from the audit file and the Daisy files', held: 'Held', leftHeld: 'Tenants left, deposit still held', leftHeldSub: 'Refund, deduct or forfeit · {a}',
@@ -43,7 +43,7 @@ Object.assign(T.ar, {
   amountsOnly: 'المبالغ فقط: أرقام الشيكات والبنوك والصور تبقى في تطبيق المكتب.',
   bncTitle: 'المرتجعة والمعلّقة', bncSub: 'الأكبر أولاً · بعد خصم ما سُدِّد', baniyas: 'بني ياس', alresala: 'الرسالة', moreTenants: '+ {n} مستأجرين آخرين', chqs: '{n} شيكات', chq1: 'شيك واحد',
   incTitle: 'إيرادات الإيجار', incSub: 'المعترف بها شهرياً · {y}', yearK: 'سنة {y}', toMonth: 'حتى {m}', perMonthK: 'شهرياً', byMonth: 'حسب الشهر', recognised: 'معترف بها',
-  stillToCome: 'متبقية', openingK: 'الرصيد الافتتاحي 01-01-{y}', openingSub: 'إيجار مقبوض مقدماً، من ملف التدقيق', recognisedIn: 'المعترف بها في {y}', adjRow: 'تسويات غير موزعة على الأشهر', invoicedIn: 'المفوترة في {y}',
+  stillToCome: 'متبقية', openingK: 'الرصيد الافتتاحي 01-01-{y}', openingSub: 'إيجار مقبوض مقدماً، من ملف التدقيق', plIncome: 'إيرادات الإيجار {y}', plIncomeAlr: 'إيرادات إيجار الرسالة {y}', plSame: 'كما في قائمة الأرباح والخسائر', plMoved: 'كما في قائمة الأرباح والخسائر. تغيّر التطبيق بعد ذلك', plNoBan: 'بني ياس غير مشمولة بعد', plNone: 'لم تتم المطابقة بعد', plNoneSub: 'تظهر هنا بعد مطابقتها مع قائمة الأرباح والخسائر', inclBan: 'يشمل بني ياس {a}، ولم تتم مطابقتها بعد مع قائمة الأرباح والخسائر.', recognisedIn: 'المعترف بها في {y}', adjRow: 'تسويات غير موزعة على الأشهر', invoicedIn: 'المفوترة في {y}',
   invoicedSub: 'فواتير ضريبة القيمة المضافة', closingK: 'الرصيد الختامي 31-12-{y}', closingSub: 'مقبوض مقدماً في نهاية السنة', openingMissing: 'لم تُدخَل الأرصدة الافتتاحية من ملف التدقيق بعد، لذلك لا تظهر الأرصدة الافتتاحية والختامية.',
   byProperty: 'حسب العقار', baseYear: 'الأرصدة كما في ملف التدقيق لسنة {y}.',
   depTitle: 'تأمينات المستأجرين', depSub: 'محتفظ بها للمستأجرين · من ملف التدقيق وملفات ديزي', held: 'المحتفظ به', leftHeld: 'مستأجرون غادروا ولا يزال التأمين لدينا', leftHeldSub: 'رد أو خصم أو مصادرة · {a}',
@@ -85,6 +85,12 @@ function homeFinAlerts() {
   const tn = FIN().cheques.tenants.filter(x => x.kind === 'bounced' && cosOf().includes(x.co)).length;
   return `<a class="alert red" href="#bounced"><div><b>${t('bouncedOwed')}</b><small>${t('bouncedOwedSub', {n: tn, a: fmtM(s.a)})}</small></div><div class="r num">${fmtM(b.owed)}</div></a>
     <a class="alert amber" href="#collections"><div><b>${t('dueNotDep', {n: pd.n})}</b><small>${t('dueNotDepSub')}</small></div><div class="r num">${fmtM(pd.a)}</div></a>`;
+}
+function homeIncome() {      // top of the home page: the income in the P&L, never the contract rent
+  const F = FIN(), c = co === 'BAN' ? 'BAN' : 'ALR', now = D.as_of.slice(0, 4);
+  const y = F ? Object.keys(F.income).filter(k => k <= now && F.income[k].co[c].agreed).sort().pop() : null, a = y ? F.income[y].co[c].agreed : null;
+  return `<div class="hero-total"><small>${t(co === 'ALL' ? 'plIncomeAlr' : 'plIncome', {y: y || now})}</small>
+      <div class="big">${a ? `${t('aed')} ${N(a.gl)}` : t('plNone')}</div><div class="sub">${a ? t(a.ok ? 'plSame' : 'plMoved') + (co === 'ALL' ? ' · ' + t('plNoBan') : '') : t('plNoneSub')}</div></div>`;
 }
 function homeMonthCard() {
   const F = FIN(); if (!F) return '';
@@ -148,6 +154,7 @@ function incomeScreen() {
     .replace(topBar(), `<a class="back" href="#more">${chev()}${t('more')}</a>`) + `<div class="wrap">
     <div class="sec"><div class="sec-h">${t('byMonth')}</div><div class="card pad">${mbars(months.map((v, i) => ({v, label: monName(y + '-' + String(i + 1).padStart(2, '0')).slice(0, 3), colour: i < cur ? STATUS_COLOUR.leased : STATUS_COLOUR.confirmed})))}
       <div class="legend" style="margin-top:6px"><span><i style="background:${STATUS_COLOUR.leased}"></i>${t('recognised')}</span><span><i style="background:${STATUS_COLOUR.confirmed}"></i>${t('stillToCome')}</span></div></div>${Math.abs(adj) > .005 ? `<div class="card" style="margin-top:8px">${ROW(t('adjRow'), '', NUMR(adj))}</div>` : ''}</div>
+    ${co === 'ALL' && !Y.is_base && !Y.co.BAN.agreed && Y.co.BAN.months.some(x => x) ? `<div class="note">${t('inclBan', {a: fmt(Y.co.BAN.months.reduce((s, x) => s + x, 0) + (Y.co.BAN.adj || 0))})}</div>` : ''}
     ${Y.is_base ? `<div class="note">${t('baseYear', {y})}</div>` : ''}
     ${cs.map(coCard).join('')}
     <div class="sec"><div class="sec-h">${t('byProperty')}</div><div class="card">${props.map(([c, k, v]) => ROW(esc(pname(k)), t(c), NUMR(v))).join('') || `<div class="row muted">${t('nothing')}</div>`}</div></div></div>`;
