@@ -86,9 +86,11 @@ function homeFinAlerts() {
   return `<a class="alert red" href="#bounced"><div><b>${t('bouncedOwed')}</b><small>${t('bouncedOwedSub', {n: tn, a: fmtM(s.a)})}</small></div><div class="r num">${fmtM(b.owed)}</div></a>
     <a class="alert amber" href="#collections"><div><b>${t('dueNotDep', {n: pd.n})}</b><small>${t('dueNotDepSub')}</small></div><div class="r num">${fmtM(pd.a)}</div></a>`;
 }
+const incYear = c => { const F = FIN(), now = D.as_of.slice(0, 4); return F ? Object.keys(F.income).filter(k => k <= now && F.income[k].co[c].agreed).sort().pop() : null; };     // the last year agreed to BC
+const incOf = p => { const y = incYear(p.company); if (!y) return null; const r = FIN().income[y].props.find(x => x[1] === p.key); return r ? r[2] : 0; };     // income of one building, null when its company is not agreed yet
 function homeIncome() {      // top of the home page: the income in the P&L, never the contract rent
   const F = FIN(), c = co === 'BAN' ? 'BAN' : 'ALR', now = D.as_of.slice(0, 4);
-  const y = F ? Object.keys(F.income).filter(k => k <= now && F.income[k].co[c].agreed).sort().pop() : null, a = y ? F.income[y].co[c].agreed : null;
+  const y = incYear(c), a = y ? F.income[y].co[c].agreed : null;
   return `<div class="hero-total"><small>${t(co === 'ALL' ? 'plIncomeAlr' : 'plIncome', {y: y || now})}</small>
       <div class="big">${a ? `${t('aed')} ${N(a.gl)}` : t('plNone')}</div><div class="sub">${a ? t(a.ok ? 'plSame' : 'plMoved') + (co === 'ALL' ? ' · ' + t('plNoBan') : '') : t('plNoneSub')}</div></div>`;
 }

@@ -10,7 +10,7 @@ const T = {
     within30: '{n} within 30 days · {a}', vacantUnits: '{n} vacant units', budgetYear: 'Budget rent {a} a year', overdue: 'Overdue rent',
     notConnected: 'Not connected yet – comes from the BC tenant accounts', byCompany: 'By company', allProps: 'All properties',
     ofLeased: '{p} properties · {l} of {u} leased · {o}', home: 'Home', properties: 'Properties', collections: 'Collections', leases: 'Leases', reports: 'Reports',
-    propsSub: '{n} properties · by annual rent', units: '{n} units', leasedPct: '{p} leased', endSoon: '{n} end ≤ 90 d', annualRent: 'Annual rent',
+    propsSub: '{n} properties · rental income {y}', contractRent: 'Yearly rent in the contracts {a}', rentNote: 'Contract rent is a full year of rent, not the income of the year.', units: '{n} units', leasedPct: '{p} leased', endSoon: '{n} end ≤ 90 d', annualRent: 'Annual rent',
     leasedOf: 'Leased', unitMap: 'Units', tapUnit: 'tap a unit for its lease', floorPlan: 'Floor plan', openPlan: 'Open the floor plan',
     largest: 'Largest tenants', unitsN: '{n} units', share: '{p} of rent', unitTypes: '{t}', back: 'Back', plan: 'Floor plan', planHint: 'Tap a unit · turn the phone for a larger map',
     allUnits: 'All units', tapAny: 'Tap any unit on the plan to see the tenant, status and rent.', tenantDetails: 'Lease details', fromRegister: 'not in register',
@@ -44,7 +44,7 @@ const T = {
     within30: '{n} خلال 30 يوماً · {a}', vacantUnits: '{n} وحدات شاغرة', budgetYear: 'إيجار الموازنة {a} سنوياً', overdue: 'إيجارات متأخرة',
     notConnected: 'غير مربوط بعد – من حسابات المستأجرين في BC', byCompany: 'حسب الشركة', allProps: 'كل العقارات',
     ofLeased: '{p} عقارات · {l} من {u} مؤجرة · {o}', home: 'الرئيسية', properties: 'العقارات', collections: 'التحصيل', leases: 'العقود', reports: 'التقارير',
-    propsSub: '{n} عقارات · حسب الإيجار السنوي', units: '{n} وحدة', leasedPct: '{p} مؤجرة', endSoon: '{n} تنتهي خلال 90 يوماً', annualRent: 'الإيجار السنوي',
+    propsSub: '{n} عقارات · إيرادات الإيجار {y}', contractRent: 'الإيجار السنوي في العقود {a}', rentNote: 'إيجار العقود هو إيجار سنة كاملة، وليس إيراد السنة.', units: '{n} وحدة', leasedPct: '{p} مؤجرة', endSoon: '{n} تنتهي خلال 90 يوماً', annualRent: 'الإيجار السنوي',
     leasedOf: 'مؤجرة', unitMap: 'الوحدات', tapUnit: 'اضغط على الوحدة لعرض عقدها', floorPlan: 'المخطط', openPlan: 'عرض مخطط الطوابق',
     largest: 'أكبر المستأجرين', unitsN: '{n} وحدات', share: '{p} من الإيجار', unitTypes: '{t}', back: 'رجوع', plan: 'مخطط الطوابق', planHint: 'اضغط على الوحدة · أدر الهاتف لخريطة أكبر',
     allUnits: 'كل الوحدات', tapAny: 'اضغط على أي وحدة في المخطط لعرض المستأجر والحالة والإيجار.', tenantDetails: 'تفاصيل العقد', fromRegister: 'غير موجود في السجل',
@@ -122,7 +122,7 @@ function stats(us) {
 }
 function propList() {
   return D.properties.filter(p => co === 'ALL' || p.company === co).map(p => Object.assign({}, p, {st: stats(D.units.filter(u => u.property === p.key && u.status !== 'Cancelled'))}))
-    .filter(p => p.st.n).sort((a, b) => b.st.rent - a.st.rent);
+    .filter(p => p.st.n).sort((a, b) => (incOf(b) || 0) - (incOf(a) || 0) || b.st.rent - a.st.rent);
 }
 
 // ------------------------------------------------------------------ shell
@@ -175,12 +175,12 @@ function home() {
 
 function propertiesScreen() {
   const props = propList();
-  return head(t('properties'), t('propsSub', {n: props.length}), null, coSeg()) + `<div class="wrap">${props.map(p => {
+  return head(t('properties'), t('propsSub', {n: props.length, y: incYear(co === 'BAN' ? 'BAN' : 'ALR') || D.as_of.slice(0, 4)}), null, coSeg()) + `<div class="wrap">${props.map(p => {
     const s = p.st, w = k => (s[k] / s.n * 100).toFixed(2) + '%';
-    return `<a class="pcard" href="#property/${p.key}"><div class="h"><div><b>${esc(lang === 'ar' ? p.name_ar : p.name)}</b><small>${t(p.company)} · ${t('units', {n: s.n})}</small></div><div class="r num">${fmt(s.rent)}</div></div>
+    return `<a class="pcard" href="#property/${p.key}"><div class="h"><div><b>${esc(lang === 'ar' ? p.name_ar : p.name)}</b><small>${t(p.company)} · ${t('units', {n: s.n})}</small></div>${incOf(p) == null ? `<div class="r" style="font-size:12px;font-weight:600;color:var(--muted)">${t('plNone')}</div>` : `<div class="r num">${fmt(incOf(p))}</div>`}</div>
       <div class="meter" style="height:8px"><i style="width:${w('leased')};background:${STATUS_COLOUR.leased}"></i><i style="width:${w('expired')};background:${STATUS_COLOUR.expired}"></i><i style="width:${w('vacant')};background:#D99A1E"></i><i style="width:${w('notready')};background:${STATUS_COLOUR.notready}"></i></div>
-      <div class="pills"><span class="pill">${t('leasedPct', {p: pct(s.leased, s.n)})}</span>${s.expired ? `<span class="pill red">${s.expired} ${t('expired')}</span>` : ''}${s.vacant ? `<span class="pill amber">${s.vacant} ${t('vacant')}</span>` : ''}${s.notready ? `<span class="pill grey">${s.notready} ${t('notready')}</span>` : ''}${s.soon ? `<span class="pill amber">${t('endSoon', {n: s.soon})}</span>` : ''}</div></a>`;
-  }).join('')}</div>`;
+      <div class="pills"><span class="pill">${t('leasedPct', {p: pct(s.leased, s.n)})}</span>${s.expired ? `<span class="pill red">${s.expired} ${t('expired')}</span>` : ''}${s.vacant ? `<span class="pill amber">${s.vacant} ${t('vacant')}</span>` : ''}${s.notready ? `<span class="pill grey">${s.notready} ${t('notready')}</span>` : ''}${s.soon ? `<span class="pill amber">${t('endSoon', {n: s.soon})}</span>` : ''}</div><small style="font-size:11px;color:var(--muted)">${t('contractRent', {a: fmt(s.rent)})}</small></a>`;
+  }).join('')}<div class="note">${t('rentNote')}</div></div>`;
 }
 
 function propertyScreen(key) {
@@ -192,13 +192,13 @@ function propertyScreen(key) {
   const top = Object.entries(ten).sort((a, b) => b[1].a - a[1].a).slice(0, 5);
   const types = {}; us.forEach(u => { types[u.unit_type] = (types[u.unit_type] || 0) + 1; });
   return `<div class="top"><a class="back" href="#properties">${chev()}${t('properties')}</a><div><div class="title">${esc(pname(key))}</div><div class="subtitle">${t(p.company)} · ${Object.entries(types).map(([k, v]) => v + ' ' + esc(k)).join(' · ')}</div></div>
-      <div class="kpis"><div><small>${t('annualRent')}</small><b class="num">${fmtM(s.rent)}</b></div><div><small>${t('leasedOf')}</small><b class="num">${s.leased} / ${s.n}</b></div><div><small>${t('atRisk')}</small><b class="num">${fmt(s.atRisk)}</b></div></div></div>
+      <div class="kpis"><div><small>${t('plIncome', {y: incYear(p.company) || D.as_of.slice(0, 4)})}</small>${incOf(p) == null ? `<b>${t('plNone')}</b>` : `<b class="num">${fmt(incOf(p))}</b>`}</div><div><small>${t('leasedOf')}</small><b class="num">${s.leased} / ${s.n}</b></div><div><small>${t('atRisk')}</small><b class="num">${fmt(s.atRisk)}</b></div></div></div>
     <div class="wrap">
       ${p.plan ? `<a class="btn" href="#plan/${key}">${t('openPlan')}</a>` : ''}
       <div class="sec"><div class="sec-h">${t('unitMap')}<span class="muted">${t('tapUnit')}</span></div><div class="card pad" style="display:flex;flex-direction:column;gap:10px">
         <div class="tiles">${us.map(u => `<a href="#unit/${u.id}" aria-label="${esc(uno(u) + ' ' + t(sOf(u)))}" title="${esc(uno(u))}" style="background:${STATUS_COLOUR[sOf(u)]};${sOf(u) === 'vacant' ? 'border:1.5px dashed #8A5A00' : ''}"></a>`).join('')}</div>
         ${legendHtml(['leased', 'soon', 'ended', 'expired', 'vacant', 'notready'])}</div></div>
-      <div class="sec"><div class="sec-h">${t('largest')}</div><div class="card">${top.map(([k, v]) => `<div class="row"><div class="l"><b>${esc(k)}</b><small>${t('unitsN', {n: v.n})} · ${t('share', {p: pct(v.a, s.rent)})}</small></div><div class="r num">${fmt(v.a)}</div></div>`).join('')}</div></div>
+      <div class="sec"><div class="sec-h">${t('largest')}</div><div class="note">${t('contractRent', {a: fmt(s.rent)})}. ${t('rentNote')}</div><div class="card">${top.map(([k, v]) => `<div class="row"><div class="l"><b>${esc(k)}</b><small>${t('unitsN', {n: v.n})} · ${t('share', {p: pct(v.a, s.rent)})}</small></div><div class="r num">${fmt(v.a)}</div></div>`).join('')}</div></div>
     </div>`;
 }
 
