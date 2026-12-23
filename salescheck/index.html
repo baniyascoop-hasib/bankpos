@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:"><title>Daily sales check</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sales check"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#eef2fb);--mute:light-dark(#53617f,#a7b3cf);--line:light-dark(#d5dbe8,#26355c);--soft:light-dark(#f1f4fa,#101c3d);--band:light-dark(#0b1f4b,#0d1a3a);--hot:light-dark(#c70d52,#ff6b9f);--bar:light-dark(#3f66b8,#7f9fe0);--ok:light-dark(#0b7a34,#5fd38b);--wait:light-dark(#8a5a00,#f0bd5c);--mix:light-dark(#2c4fa3,#9db8f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.w{max-width:480px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+h1,h2,.n{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;margin:0}h1{font-size:32px;line-height:1.08;text-wrap:balance}h2{font-size:20px;margin:30px 0 4px}p{margin:8px 0}
+header{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}header .w{padding-block:12px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;margin-bottom:8px;font-size:15px;color:#c9d4ee}
+.top button,.top select{background:none;color:#fff;border:0;padding:0;min-height:44px;font-weight:600}.top select option{color:#0b1f4b;background:#fff}
+header p{color:#c9d4ee;margin:8px 0 0;font-size:16px}header a{color:#fff}
+main{padding-block:4px calc(100px + env(safe-area-inset-bottom,0px))}
+button,select,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--mute);border-radius:10px;min-height:48px;padding:8px 14px;max-width:100%}button{cursor:pointer}button.p{background:var(--band);color:#fff;border-color:var(--bar);width:100%;font-weight:600}button:disabled{opacity:.35}
+:focus-visible{outline:3px solid #ff4d8d;outline-offset:2px}
+.g{font-size:15px;color:var(--mute);margin:24px 0 0;font-weight:600}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;column-gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;background:none;min-height:72px}
+.r .n{font-size:24px;line-height:1.2;display:block}.r::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg);grid-column:3}.r.x{grid-template-columns:minmax(0,1fr) auto}.r.x::after{display:none}
+.st{font-size:15px;font-weight:600;text-align:right;max-width:150px;line-height:1.3}.ok{color:var(--ok)}.bad{color:var(--hot)}.wait{color:var(--wait)}.mix{color:var(--mix)}
+.s{font-size:15px;color:var(--mute)}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin:16px 0 4px}.day select{text-align:center;text-align-last:center;font-weight:600}.day button{padding:0;font-size:22px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:6px 0;gap:0 12px}dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute)}dd{font-weight:600}dd .st{display:block;text-align:left;max-width:none}
+.bars{display:flex;height:84px;position:relative;margin-top:4px}.bars::after{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid var(--mute)}.bars button{flex:1;min-height:0;height:100%;padding:0;border:0;border-radius:0;background:none;position:relative}.bars i{position:absolute;left:3px;right:3px;background:var(--bar)}.bars .h{background:var(--hot)}.bars .u{border-radius:4px 4px 0 0}.bars .d{border-radius:0 0 4px 4px}.ax{display:flex;justify-content:space-between}
+.seg{display:flex;gap:8px;margin:14px 0}.seg button{flex:1;padding:6px}.seg [aria-pressed=true]{background:var(--band);color:#fff}
+details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:64px}summary::-webkit-details-marker{display:none}
+.box{background:var(--soft);padding:16px;margin:0 0 14px;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}.box+.b2{margin-top:-4px}.b2{display:grid;gap:8px;padding-bottom:16px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px;margin:14px 0}label input,label select{font-size:17px;width:100%}
+#nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}#nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#nav a{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:13px;color:var(--mute);text-decoration:none;min-height:58px}#nav a[aria-current]{color:var(--ink);font-weight:600}#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav a[aria-current] svg{stroke:var(--hot)}
+[hidden]{display:none!important}#im,#um,#sm,#lm,#pm{font-weight:600}
+</style></head><body>
+<header><div class="w" id="hd"></div></header><main class="w" id="v"></main><nav id="nav" aria-label="Main" hidden><div id="nv"></div></nav>
+<script src="remote.js?v=1"></script></body></html>
