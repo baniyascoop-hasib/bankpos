@@ -64,13 +64,21 @@ const pill=([t,c])=>`<span class="pill ${c}">${e(t)}</span>`;
 const mark=x=>x.amended?.length?`<span class="pill r">Changed after signature${x.amended.length>1?' '+x.amended.length+' times':''}</span>`:'';
 const wr=v=>e(v).replace(/\//g,'/<wbr>');
 const seq=no=>parseInt(String(no).replace(/^(PO-BYC-|LPO )/,''))||0;
-const sameRun=(L,co,a,b)=>(L==='lpos'&&co==='B')||a.slice(0,4)===b.slice(0,4);
+/* from 2027 both series start again from 0001 every year and the full number carries the month and the whole year; the 2026 numbers stay as they are */
+const noTxt=(n,d)=>pad(n,d>='2027'?4:3);
+const runOf=(L,co,d)=>L==='lpos'&&co==='B'&&d<'2027'?'':d.slice(0,4);
+const sameRun=(L,co,a,b)=>runOf(L,co,a)===runOf(L,co,b);
 const nextNo=(L,co,d)=>Math.max(0,...S[L].filter(x=>x.co===co&&sameRun(L,co,x.date,d)).map(x=>seq(x.no)),...oldNos(L,co,d))+1;
 /* numbers used on the papers from before the clean start */
-const oldNos=(L,co,d)=>(S.oldNos||{})[(L==='rfas'?'rfa-':'lpo-')+co+(L==='lpos'&&co==='B'?'':'-'+d.slice(0,4))]||[];
+const oldNos=(L,co,d)=>(S.oldNos||{})[(L==='rfas'?'rfa-':'lpo-')+co+(runOf(L,co,d)&&'-'+runOf(L,co,d))]||[];
 const usedNo=(L,x)=>x.date&&(oldNos(L,x.co,x.date).includes(seq(x.no))||S[L].some(o=>o.id!==x.id&&o.co===x.co&&seq(o.no)===seq(x.no)&&sameRun(L,x.co,o.date,x.date)));
-const rfaRef=(co,no,d)=>`${pad(no)}/${co==='B'?'BCS':'ALRESALA'}/RFA/${d.slice(5,7)}/${d.slice(2,4)}`;
-const lpoRef=(co,no,d)=>co==='B'?`PO-BYC-${pad(no)}`:`AlResala/LPO/${pad(no)}/${d.slice(5,7)}/${d.slice(0,4)}`;
+const rfaRef=(co,no,d)=>`${noTxt(no,d)}/${co==='B'?'BCS':'ALRESALA'}/RFA/${d.slice(5,7)}/${d>='2027'?d.slice(0,4):d.slice(2,4)}`;
+const lpoRef=(co,no,d)=>(co==='B'?'PO-BYC-':'AlResala/LPO/')+noTxt(no,d)+(co==='B'&&d<'2027'?'':`/${d.slice(5,7)}/${d.slice(0,4)}`);
+const nextTxt=(L,co,d)=>noTxt(nextNo(L,co,d),d);
+/* a date in another year takes the next number of that year; the saved number comes back with the saved year */
+const lastYr=new WeakMap();
+function renum(L,x,prev){if(!lastYr.has(x)&&prev>='2000')lastYr.set(x,prev.slice(0,4));if(!(x.date>='2000'))return;const y=x.date.slice(0,4),was=lastYr.get(x)||y;lastYr.set(x,y);if(y===was)return;
+ const s=S[L].find(o=>o.id===x.id);x.no=s&&s.date.slice(0,4)===y?s.no:nextTxt(L,x.co,x.date)}
 const active=()=>S.people.filter(p=>p.active!==false);
 const titleOf=(p,co)=>p?.[co]||'';
 const W1='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),W10=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');

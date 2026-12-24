@@ -15,7 +15,7 @@ function checks(){const o=[];
  for(const r of S.rfas)if(r.resign&&r.status==='signed')o.push(['r','Changed after signature, not signed again',r.ref,r.subject,null,'rfa/'+r.id]);
  for(const l of S.lpos)if(!l.rfaId&&!dead(l))o.push(['r','Order without an approval',l.ref,`${vend(l)}, ${l.subject}`,l.amt,'lpo/'+l.id]);
  for(const r of S.rfas){const s=ordered(r),a=approved(r);if(a&&s>a*1.001+1)o.push(['a','Orders above the approved amount',r.ref,`Approved ${n2(a)}, ordered ${n2(s)}`,r2(s-a),'rfa/'+r.id])}
- for(const[k,T]of[['rfas','RFA'],['lpos','LPO']]){const g={};for(const x of S[k])if(seq(x.no)&&!dead(x)){const q=x.co+seq(x.no)+(k==='lpos'&&x.co==='B'?'':x.date.slice(0,4));(g[q]=g[q]||[]).push(x)}for(const x of Object.values(g))if(x.length>1)o.push(['a',`${T} number used ${x.length} times`,x[0].ref,x.map(vend).join(' / '),null,(k==='rfas'?'rfa/':'lpo/')+x[0].id])}
+ for(const[k,T]of[['rfas','RFA'],['lpos','LPO']]){const g={};for(const x of S[k])if(seq(x.no)&&!dead(x)){const q=x.co+seq(x.no)+'-'+runOf(k,x.co,x.date);(g[q]=g[q]||[]).push(x)}for(const x of Object.values(g))if(x.length>1)o.push(['a',`${T} number used ${x.length} times`,x[0].ref,x.map(vend).join(' / '),null,(k==='rfas'?'rfa/':'lpo/')+x[0].id])}
  return o}
 function todos(){const T=[],P=S.pays.filter(p=>!p.void);
  for(const r of S.rfas){if(r.resign&&r.status==='signed')T.push(['admin','Get the changed RFA signed again',r.ref,r.subject,total(r),r.amended?.at(-1)?.ts,'rfa/'+r.id]);

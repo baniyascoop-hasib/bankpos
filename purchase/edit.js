@@ -11,7 +11,7 @@ function autoClose(r){const q=recQ(r),a=r.amt===''||r.amt==null?'[amount]':n0(r.
  return r.basis==='budget'?`<p>We kindly request your approval of the budgetary amount of <b>AED ${a}</b> (excluding VAT) to proceed with the works.</p>`:`<p>In this regard, we kindly request your approval to assign the above to M/s. ${e(q?.vendor||'[vendor]')} for a total amount of AED ${a}/-${b} (excluding VAT).</p>`}
 const pp=(p,co)=>({name:p?.name||'',title:titleOf(p,co)});
 function blank(){const co='B',d=today(),no=nextNo('rfas',co,d);
- return{id:uid('r'),co,no:pad(no),ref:rfaRef(co,no,d),date:d,propLabel:'PROPERTY',prop:'',subject:'',cat:'',amt:'',basis:'once',months:12,body:'',close:'',autoC:true,table:true,quotes:[{vendor:'',ref:'',date:'',amt:'',rem:'',rec:true}],titles:true,sub:pp(active().find(p=>p.submit),co),sign:active().filter(p=>p.std&&!p.submit).map(p=>pp(p,co)),status:'draft'}}
+ return{id:uid('r'),co,no:noTxt(no,d),ref:rfaRef(co,no,d),date:d,propLabel:'PROPERTY',prop:'',subject:'',cat:'',amt:'',basis:'once',months:12,body:'',close:'',autoC:true,table:true,quotes:[{vendor:'',ref:'',date:'',amt:'',rem:'',rec:true}],titles:true,sub:pp(active().find(p=>p.submit),co),sign:active().filter(p=>p.std&&!p.submit).map(p=>pp(p,co)),status:'draft'}}
 let side='form';
 const seg=()=>`<div class="seg noprint" role="group" aria-label="Show"><button type="button" data-a="side" data-v="form" class="${side==='form'?'on':''}">Form</button><button type="button" data-a="side" data-v="paper" class="${side==='paper'?'on':''}">Paper</button></div>`;
 const tb=k=>`<div class="tb"><button type="button" data-cmd="bold" data-t="${k}"><b>Bold</b></button><button type="button" data-cmd="insertOrderedList" data-t="${k}">1. Numbers</button><button type="button" data-cmd="insertUnorderedList" data-t="${k}">• Bullets</button></div>`;
@@ -24,7 +24,7 @@ const lockBanner=(what)=>`<div class="note r"><b>This ${what} is ${what==='RFA'?
 
 function editor(id){if(keep&&D&&(!id||D.id===id))return drawEditor();side='form';
  if(id){const r=by('rfas',id);if(!r||r.hist||r.status==='cancelled'||(rLocked(r)?!ME.admin:!can('rfa_make')))return location.hash='rfa/'+id;D={months:12,sign:[],quotes:[],...copy(r)};if(!D.quotes.length)D.quotes.push({vendor:'',ref:'',date:'',amt:'',rem:'',rec:true})}
- else{if(!can('rfa_make'))return home();D=wip.get('rfa')||blank();if(usedNo('rfas',D)){D.no=pad(nextNo('rfas',D.co,D.date));D.ref=rfaRef(D.co,D.no,D.date)}}
+ else{if(!can('rfa_make'))return home();D=wip.get('rfa')||blank();if(usedNo('rfas',D)){D.no=nextTxt('rfas',D.co,D.date);D.ref=rfaRef(D.co,D.no,D.date)}}
  drawEditor()}
 function drawEditor(){const r=D,ex=by('rfas',r.id),lk=ex&&rLocked(ex),y=scrollY;
  main.innerHTML=head(ex?`${lk?'Change':'Edit'} ${e(r.ref)}`:'New request for approval','The paper is what the Chairman will receive.','',ex?'rfa/'+r.id:'')+(lk?lockBanner('RFA'):'')+seg()+
@@ -47,7 +47,7 @@ function live(){const r=D,q=recQ(r);if(r.autoC){r.close=autoClose(r);const c=$('
  $('#pv').innerHTML=PH(paperRFA(r));$('#e_amtText').placeholder=amtLine(r);
  const am=r.quotes.filter(x=>x.vendor&&x.amt!==''&&x.amt!=null),lo=am.length>1&&am.reduce((a,b)=>+b.amt<+a.amt?b:a);
  $('#e_low').innerHTML=lo&&q&&+lo.amt<+q.amt?`<div class="note">${e(lo.vendor)} is lower by AED ${n2(q.amt-lo.amt)}. Write the reason for your choice in the remarks.</div>`:am.length===1?'<small>One quotation only.</small>':'';
- $('#e_dup').innerHTML=usedNo('rfas',r)?`<div class="note r">Number ${e(r.no)} is already used for ${CO[r.co].n}. Next free number: ${pad(nextNo('rfas',r.co,r.date))}.</div>`:'';
+ $('#e_dup').innerHTML=usedNo('rfas',r)?`<div class="note r">Number ${e(r.no)} is already used for ${CO[r.co].n}. Next free number: ${nextTxt('rfas',r.co,r.date)}.</div>`:'';
  if(!by('rfas',r.id))wip.set('rfa',r);fit()}
 function edIn(t){const r=D,k=t.id;if(!r)return;let re=false;
  if(t.dataset.q!=null){const q=r.quotes[+t.dataset.q],f=t.dataset.k;if(f==='file'){const fl=t.files[0];if(fl){t.disabled=true;toast('Uploading…');upload(fl).then(x=>{q.file=x;if(D===r&&$('#ed')){drawEditor()}toast('Quotation attached')}).catch(x=>{t.disabled=false;t.value='';toast(x.message)})}return}
@@ -59,8 +59,8 @@ function edIn(t){const r=D,k=t.id;if(!r)return;let re=false;
  else if(k==='e_close'){r.close=clean(t.innerHTML);r.autoC=false}
  else if(k==='e_start'){if(t.value){r.body=STARTS[t.value][1];if(t.value==='budget')r.basis='budget';re=true}}
  else if(k==='e_table'||k==='e_titles')r[k.slice(2)]=t.checked;
- else if(k.startsWith('e_')){const f=k.slice(2);r[f]=f==='amt'&&t.value!==''?+t.value:t.value;
-  if(f==='co'){r.no=pad(nextNo('rfas',r.co,r.date||today()));const T=n=>S.people.find(p=>p.name===n);if(T(r.sub.name))r.sub.title=titleOf(T(r.sub.name),r.co);r.sign.forEach(x=>{if(T(x.name))x.title=titleOf(T(x.name),r.co)});re=true}
+ else if(k.startsWith('e_')){const f=k.slice(2),prev=r.date;r[f]=f==='amt'&&t.value!==''?+t.value:t.value;if(f==='date'){renum('rfas',r,prev);$('#e_no').value=r.no}
+  if(f==='co'){r.no=nextTxt('rfas',r.co,r.date||today());const T=n=>S.people.find(p=>p.name===n);if(T(r.sub.name))r.sub.title=titleOf(T(r.sub.name),r.co);r.sign.forEach(x=>{if(T(x.name))x.title=titleOf(T(x.name),r.co)});re=true}
   if(f==='basis')re=true;if(r.date)r.ref=rfaRef(r.co,seq(r.no),r.date)}
  re?drawEditor():live()}
 let busy=false;
@@ -69,12 +69,12 @@ const saveRfa=(send,x={})=>run(async()=>{const r=D,nw=!by('rfas',r.id);await op(
 
 /* ---------- LPO form, filled from the RFA ---------- */
 let O=null;
-function fromRfa(r,old){const q=recQ(r)||{},d=old?.date||today(),no=old?seq(old.no):nextNo('lpos',r.co,d),a=approved(r),L=lposOf(r),v=by('vendors',q.vid||r.vid),l={id:old?.id||uid('l'),rev:old?.rev,co:r.co,no:pad(no),ref:lpoRef(r.co,no,d),date:d,rfaId:r.id,vid:v?.id||'',vendor:v?.name||q.vendor||r.vendor||'',subject:r.subject,prop:r.prop,qref:q.ref||'',qdate:q.date||'',
+function fromRfa(r,old){const q=recQ(r)||{},d=old?.date||today(),no=old?seq(old.no):nextNo('lpos',r.co,d),a=approved(r),L=lposOf(r),v=by('vendors',q.vid||r.vid),l={id:old?.id||uid('l'),rev:old?.rev,co:r.co,no:noTxt(no,d),ref:lpoRef(r.co,no,d),date:d,rfaId:r.id,vid:v?.id||'',vendor:v?.name||q.vendor||r.vendor||'',subject:r.subject,prop:r.prop,qref:q.ref||'',qdate:q.date||'',
   amt:L.length&&a!=null?Math.max(0,r2(a-ordered(r,old?.id))):r.amt??'',basis:L.length||r.basis==='budget'?'once':r.basis||'once',months:r.months||12,items:[],terms:v?.terms||'',extra:'',signer:r.sub?.name?copy(r.sub):pp(active().find(p=>p.submit),r.co),sign:[],titles:true,status:old?.status||'draft'};
  l.intro=autoIntro(l);l.autoI=true;return l}
 function pickRfa(){const f=F.pick=F.pick||{},L=S.rfas.filter(r=>r.status==='signed'&&!r.noLpo&&!lposOf(r).length&&hit(f,r.ref,r.subject,vend(recQ(r)||r))).sort((a,b)=>b.date.localeCompare(a.date));
  main.innerHTML=head('New LPO','Choose the signed RFA. The LPO is filled from it, and you can change everything before you issue it.','','orders')+`<div class="filters" data-f="pick"><input type="search" id="f_q" aria-label="Search" placeholder="Search RFA number, subject, vendor" value="${e(f.q)}"><span class="muted">${L.length} signed, no LPO yet</span></div><div class="card list">${L.slice(0,80).map(r=>`<a href="#newlpo/${e(r.id)}"><span><b>${e(r.ref)}</b> <small>${dS(r.date)}</small><br>${e(r.subject)}<br><small>${e(vend(recQ(r)||r))}</small></span><span class="rgt num">${n2(approved(r))}</span></a>`).join('')||'<p>No signed RFA is waiting for an LPO.</p>'}</div><p class="muted">For a second LPO on the same RFA, open that RFA and choose “Issue another LPO”.</p>`}
-function newLpo(rid){if(keep&&O?.rfaId===rid)return drawLpo();if(!can('lpo_make'))return home();if(!rid)return pickRfa();const r=by('rfas',rid);if(!r||r.status!=='signed')return location.hash='rfa/'+rid;side='form';O=wip.get('lpo-'+rid)||fromRfa(r);if(usedNo('lpos',O)){O.no=pad(nextNo('lpos',O.co,O.date));O.ref=lpoRef(O.co,O.no,O.date)}drawLpo()}
+function newLpo(rid){if(keep&&O?.rfaId===rid)return drawLpo();if(!can('lpo_make'))return home();if(!rid)return pickRfa();const r=by('rfas',rid);if(!r||r.status!=='signed')return location.hash='rfa/'+rid;side='form';O=wip.get('lpo-'+rid)||fromRfa(r);if(usedNo('lpos',O)){O.no=nextTxt('lpos',O.co,O.date);O.ref=lpoRef(O.co,O.no,O.date)}drawLpo()}
 function editLpo(id){if(keep&&O?.id===id)return drawLpo();const l=by('lpos',id);if(!l||l.hist||l.status==='cancelled'||(lLocked(l)?!ME.admin:!can('lpo_make')))return location.hash='lpo/'+id;side='form';O={months:12,items:[],sign:[],...copy(l)};O.autoI=clean(O.intro)===clean(autoIntro(O));drawLpo()}
 function drawLpo(){const l=O,r=by('rfas',l.rfaId),ex=by('lpos',l.id),lk=ex&&lLocked(ex),dr=!ex||ex.status==='draft',y=scrollY;
  main.innerHTML=head(ex?`${lk?'Change':'Edit'} ${e(l.ref)}`:'New LPO',`Filled from the signed approval <a href="#rfa/${e(r.id)}">${e(r.ref)}</a>. You can change anything below.`,'','rfa/'+r.id)+(lk?lockBanner('LPO'):'')+seg()+
@@ -90,14 +90,14 @@ function drawLpo(){const l=O,r=by('rfas',l.rfaId),ex=by('lpos',l.id),lk=ex&&lLoc
 function liveL(){const l=O,r=by('rfas',l.rfaId),h=vnote(l,0,'ovend');if(l.autoI){l.intro=autoIntro(l);const c=$('#o_intro');if(c&&document.activeElement!==c)c.innerHTML=clean(l.intro)}
  $('#pv').innerHTML=paperLPO(l);$('#o_v').innerHTML=h;const a=approved(r),x=r2(ordered(r,l.id)+(total(l)||0)-(a||0)),W=[];if(a!=null&&x>.01)W.push(`AED ${n2(x)} above what the Chairman approved (${n2(a)})`);if(r.vid&&l.vid&&l.vid!==r.vid)W.push(`a different vendor. The approved one is ${e(vend(recQ(r)||r))}`);
  $('#o_chk').innerHTML=W.length?`<div class="note r">This order has ${W.join(', and ')}. A reason will be asked.</div>`:a==null?'<div class="note">The RFA has no single amount, so please check it yourself.</div>':`<div class="note g1">Within the approved amount, AED ${n2(a)}.</div>`;
- $('#o_dup').innerHTML=usedNo('lpos',l)?`<div class="note r">This number is already used. Next free number: ${pad(nextNo('lpos',l.co,l.date))}.</div>`:'';if(!by('lpos',l.id))wip.set('lpo-'+l.rfaId,l);fit()}
+ $('#o_dup').innerHTML=usedNo('lpos',l)?`<div class="note r">This number is already used. Next free number: ${nextTxt('lpos',l.co,l.date)}.</div>`:'';if(!by('lpos',l.id))wip.set('lpo-'+l.rfaId,l);fit()}
 function loIn(t){const l=O,k=t.id;let re;if(t.dataset.i!=null&&t.dataset.k){l.items[+t.dataset.i][t.dataset.k]=t.dataset.k==='d'?t.value:+t.value;l.amt=r2(l.items.reduce((a,i)=>a+(i.q||0)*(i.r||0),0));$('#o_amt').value=l.amt}
  else if(t.dataset.p||t.dataset.pt)l.sign=readTicks();
  else if(k==='g_name'){l.signer=pp(S.people.find(p=>p.name===t.value)||{name:t.value},l.co);l.sign=l.sign.filter(s=>s.name!==t.value);re=true}
  else if(k==='g_title')l.signer.title=t.value;else if(k==='o_titles')l.titles=t.checked;
  else if(k==='o_intro'){l.intro=clean(t.innerHTML);l.autoI=false}else if(k==='o_extra')l.extra=clean(t.innerHTML);
  else if(k==='o_pick'){if(t.value){l.terms=t.value;re=true}}
- else if(k.startsWith('o_')){const f=k.slice(2);l[f]=f==='amt'&&t.value!==''?+t.value:t.value;if((f==='no'||f==='date')&&l.date)l.ref=lpoRef(l.co,seq(l.no),l.date);re=f==='basis'}
+ else if(k.startsWith('o_')){const f=k.slice(2),prev=l.date;l[f]=f==='amt'&&t.value!==''?+t.value:t.value;if(f==='date'){renum('lpos',l,prev);$('#o_no').value=l.no}if((f==='no'||f==='date')&&l.date)l.ref=lpoRef(l.co,seq(l.no),l.date);re=f==='basis'}
  re?drawLpo():liveL()}
 const saveLpo=(issue,x={})=>run(async()=>{const l=O,nw=!by('lpos',l.id),go=async o=>{await op('lpo.save',{rec:l,rev:l.rev,issue,over:l.over,...x,...o});if(nw)wip.set('lpo-'+l.rfaId,null);O=null;toast(issue?'LPO issued':'Saved');location.hash=issue?'lpoprint/'+l.id:'rfa/'+l.rfaId;if(issue&&!phone())setTimeout(()=>window.print(),600)};
  try{await go({})}catch(er){if(!er.message.startsWith('REASON:'))throw er;const f=v=>go({over:v.w});f.stay=1;ask('Different from the approval',[{k:'w',l:'Reason, or the further approval',t:'area',req:1,w:1}],f,issue?'Issue with this reason':'Save with this reason',er.message.slice(7))}});
