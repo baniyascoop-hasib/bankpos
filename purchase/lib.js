@@ -64,8 +64,10 @@ const mark=x=>x.amended?.length?`<span class="pill r">Changed after signature${x
 const wr=v=>e(v).replace(/\//g,'/<wbr>');
 const seq=no=>parseInt(String(no).replace(/^(PO-BYC-|LPO )/,''))||0;
 const sameRun=(L,co,a,b)=>(L==='lpos'&&co==='B')||a.slice(0,4)===b.slice(0,4);
-const nextNo=(L,co,d)=>Math.max(0,...S[L].filter(x=>x.co===co&&sameRun(L,co,x.date,d)).map(x=>seq(x.no)))+1;
-const usedNo=(L,x)=>x.date&&S[L].some(o=>o.id!==x.id&&o.co===x.co&&seq(o.no)===seq(x.no)&&sameRun(L,x.co,o.date,x.date));
+const nextNo=(L,co,d)=>Math.max(0,...S[L].filter(x=>x.co===co&&sameRun(L,co,x.date,d)).map(x=>seq(x.no)),...oldNos(L,co,d))+1;
+/* numbers used on the papers from before the clean start */
+const oldNos=(L,co,d)=>(S.oldNos||{})[(L==='rfas'?'rfa-':'lpo-')+co+(L==='lpos'&&co==='B'?'':'-'+d.slice(0,4))]||[];
+const usedNo=(L,x)=>x.date&&(oldNos(L,x.co,x.date).includes(seq(x.no))||S[L].some(o=>o.id!==x.id&&o.co===x.co&&seq(o.no)===seq(x.no)&&sameRun(L,x.co,o.date,x.date)));
 const rfaRef=(co,no,d)=>`${pad(no)}/${co==='B'?'BCS':'ALRESALA'}/RFA/${d.slice(5,7)}/${d.slice(2,4)}`;
 const lpoRef=(co,no,d)=>co==='B'?`PO-BYC-${pad(no)}`:`AlResala/LPO/${pad(no)}/${d.slice(5,7)}/${d.slice(0,4)}`;
 const active=()=>S.people.filter(p=>p.active!==false);
