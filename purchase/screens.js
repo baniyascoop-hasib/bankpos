@@ -26,7 +26,8 @@ function todos(){const T=[],P=S.pays.filter(p=>!p.void);
  for(const p of P){const s=pStage(p),l=by('lpos',p.lpoId);if(s<4)T.push([['pay_prep','pay_prep','pay_issue','pay_release'][s],['Prepare the payment request','Sign it and submit to Accounts','Pay by transfer or cheque','Check the bank statement for release'][s],l.ref,vend(l),p.gross,p.payDate||p.subOn||p.reqDate||p.recv,'lpo/'+l.id])}
  return T.sort((a,b)=>String(a[5]).localeCompare(String(b[5])))}
 const todoList=T=>`<div class="list">${T.map(t=>`<a href="#${e(t[6])}"><span><b>${e(t[1])}</b><br><small>${e(t[2])}, ${e(t[3])}</small></span><span class="rgt"><span class="num">${n2(t[4])}</span><br><small>${dS(t[5])}</small></span></a>`).join('')}</div>`;
-function home(){const R=S.rfas,L=S.lpos,P=S.pays.filter(p=>!p.void),sum=(a,f)=>n0(Math.round(a.reduce((x,y)=>x+(f(y)||0),0)));
+/* the simple home screen for those who enter the papers; management sees dash() in dash.js */
+function home(){if(can('dash'))return dash();const R=S.rfas,L=S.lpos,P=S.pays.filter(p=>!p.void),sum=(a,f)=>n0(Math.round(a.reduce((x,y)=>x+(f(y)||0),0)));
  const c1=R.filter(r=>r.status==='sent'),c2=R.filter(r=>r.status==='signed'&&!lposOf(r).length&&!r.noLpo),c3=L.filter(l=>l.status==='issued'),c4=P.filter(p=>pStage(p)<2),c5=P.filter(p=>pStage(p)===2),c6=P.filter(p=>pStage(p)===3);
  const st=(h,a,t,f)=>`<a href="#${h}"><b>${a.length}</b><span>${t}</span><small class="num">AED ${sum(a,f)}</small></a>`,ck=checks(),T=todos(),me=T.filter(t=>t[0]==='admin'?ME.admin:can(t[0])),ot=T.filter(t=>!me.includes(t)),old=L.filter(l=>l.hist&&l.status==='issued').length;
  const W=ME.admin||ME.perms.length?`<section class="card"><h2>Waiting for you${me.length?': '+me.length:''}</h2>${me.length?todoList(me):'<p class="muted">Nothing is waiting for you.</p>'}</section>`:'';

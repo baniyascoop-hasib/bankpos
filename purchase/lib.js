@@ -19,8 +19,8 @@ const BASIS={once:'One time',month:'Per month',year:'Per year',budget:'Budget am
 const TERMS=['100% upon completion of works','100% advance payment','50% Advance payment\n50% Upon completion of works','30% Advance payment\n40% Progress payment\n30% Upon completion of works','Monthly upon receipt of invoice','Quarterly upon receipt of invoice','As per the attached quotation'];
 const KINDS=['Advance Payment','Interim Progress Payment','Release of 50 % Retention','One Time Payment','Final Pay and Release of Retention','Monthly Payment'];
 const CHECK=['Approved RFA','Approved LPO / Letter of Award','Original Tax Invoice','Progress Payment Certificate - PPC','Annual Maintenance Contract','AMC Related Expenses','Project Expenses','Fixed Assets'];
-const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Enter vendor invoices and prepare payment requests',pay_issue:'Record the transfer or cheque',pay_release:'Record the bank release date',vendors:'Add and edit vendors',lists:'Change signatories and lists'};
-const ROLES={Purchasing:['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':[],Custom:null};
+const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Enter vendor invoices and prepare payment requests',pay_issue:'Record the transfer or cheque',pay_release:'Record the bank release date',vendors:'Add and edit vendors',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts'};
+const ROLES={Purchasing:['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':['dash'],Custom:null};
 
 /* ---------- server ---------- */
 let S=null,ME=null;

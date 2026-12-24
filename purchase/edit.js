@@ -106,7 +106,7 @@ const saveLpo=(issue,x={})=>run(async()=>{const l=O,nw=!by('lpos',l.id),go=async
 const RK=[{k:'remark',l:'Remark, why it is changed',t:'area',req:1,w:1}],WHY={k:'why',l:'What kind of change is this?',t:'select',w:1,req:1,o:[['','Choose'],['fix','Correct the entry so it matches the signed paper'],['change','Change something after the Chairman signed']],h:'After a real change, orders stay limited to the signed amount until the Chairman signs again.'};
 const R=t=>by('rfas',t.dataset.id),L_=t=>by('lpos',t.dataset.id),PY=t=>by('pays',t.dataset.id);
 const invF=(p,adv,sug)=>[{k:'kind',l:'Type of payment',t:'select',o:KINDS,v:p.kind},{k:'invNo',l:'Invoice number',v:p.invNo,req:1},{k:'invDate',l:'Invoice date',t:'date',v:p.invDate,req:1},{k:'recv',l:'Received on',t:'date',v:p.recv,req:1},{k:'net',l:'Amount excl. VAT',t:'number',v:p.net,req:1},{k:'vatp',l:'VAT',t:'select',o:[['5','5%'],['0','No VAT']],v:p.id&&!p.vat?'0':'5'},{k:'file',l:p.file?'New invoice file, only to replace it':'Invoice file, PDF or photo',t:'file',w:1}];
-const A={
+const A={...DA,
  print:()=>window.print(),side(t){side=t.dataset.v;$('.edit').dataset.side=side;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===side));fit()},showmore(){shown+=100;render()},
  signout:()=>run(async()=>{await api('logout',{});ME=S=null;location.hash='';signin()}),
  mypw:()=>ask('Change my password',[{k:'old',l:'Current password',t:'password',ac:'current-password',req:1,w:1},{k:'new',l:'New password, at least 8 characters',t:'password',ac:'new-password',req:1},{k:'again',l:'New password again',t:'password',ac:'new-password',req:1}],async v=>{same(v);await api('password',v);toast('Password changed')}),
