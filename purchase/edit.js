@@ -11,7 +11,7 @@ function autoClose(r){const q=recQ(r),a=r.amt===''||r.amt==null?'[amount]':n0(r.
  return r.basis==='budget'?`<p>We kindly request your approval of the budgetary amount of <b>AED ${a}</b> (excluding VAT) to proceed with the works.</p>`:`<p>In this regard, we kindly request your approval to assign the above to M/s. ${e(q?.vendor||'[vendor]')} for a total amount of AED ${a}/-${b} (excluding VAT).</p>`}
 const pp=(p,co)=>({name:p?.name||'',title:titleOf(p,co)});
 function blank(){const co='B',d=today(),no=nextNo('rfas',co,d);
- return{id:uid('r'),co,no:noTxt(no,d),ref:rfaRef(co,no,d),date:d,propLabel:'PROPERTY',prop:'',subject:'',cat:'',amt:'',basis:'once',months:12,body:'',close:'',autoC:true,table:true,quotes:[{vendor:'',ref:'',date:'',amt:'',rem:'',rec:true}],titles:true,sub:pp(active().find(p=>p.submit),co),sign:active().filter(p=>p.std&&!p.submit).map(p=>pp(p,co)),status:'draft'}}
+ return{id:uid('r'),co,no:noTxt(no),ref:rfaRef(co,no,d),date:d,propLabel:'PROPERTY',prop:'',subject:'',cat:'',amt:'',basis:'once',months:12,body:'',close:'',autoC:true,table:true,quotes:[{vendor:'',ref:'',date:'',amt:'',rem:'',rec:true}],titles:true,sub:pp(active().find(p=>p.submit),co),sign:active().filter(p=>p.std&&!p.submit).map(p=>pp(p,co)),status:'draft'}}
 let side='form';
 const seg=()=>`<div class="seg noprint" role="group" aria-label="Show"><button type="button" data-a="side" data-v="form" class="${side==='form'?'on':''}">Form</button><button type="button" data-a="side" data-v="paper" class="${side==='paper'?'on':''}">Paper</button></div>`;
 const tb=k=>`<div class="tb"><button type="button" data-cmd="bold" data-t="${k}"><b>Bold</b></button><button type="button" data-cmd="insertOrderedList" data-t="${k}">1. Numbers</button><button type="button" data-cmd="insertUnorderedList" data-t="${k}">• Bullets</button></div>`;
@@ -69,7 +69,7 @@ const saveRfa=(send,x={})=>run(async()=>{const r=D,nw=!by('rfas',r.id);await op(
 
 /* ---------- LPO form, filled from the RFA ---------- */
 let O=null;
-function fromRfa(r,old){const q=recQ(r)||{},d=old?.date||today(),no=old?seq(old.no):nextNo('lpos',r.co,d),a=approved(r),L=lposOf(r),v=by('vendors',q.vid||r.vid),l={id:old?.id||uid('l'),rev:old?.rev,co:r.co,no:noTxt(no,d),ref:lpoRef(r.co,no,d),date:d,rfaId:r.id,vid:v?.id||'',vendor:v?.name||q.vendor||r.vendor||'',subject:r.subject,prop:r.prop,qref:q.ref||'',qdate:q.date||'',
+function fromRfa(r,old){const q=recQ(r)||{},d=old?.date||today(),no=old?seq(old.no):nextNo('lpos',r.co,d),a=approved(r),L=lposOf(r),v=by('vendors',q.vid||r.vid),l={id:old?.id||uid('l'),rev:old?.rev,co:r.co,no:noTxt(no),ref:lpoRef(r.co,no,d),date:d,rfaId:r.id,vid:v?.id||'',vendor:v?.name||q.vendor||r.vendor||'',subject:r.subject,prop:r.prop,qref:q.ref||'',qdate:q.date||'',
   amt:L.length&&a!=null?Math.max(0,r2(a-ordered(r,old?.id))):r.amt??'',basis:L.length||r.basis==='budget'?'once':r.basis||'once',months:r.months||12,items:[],terms:v?.terms||'',extra:'',signer:r.sub?.name?copy(r.sub):pp(active().find(p=>p.submit),r.co),sign:[],titles:true,status:old?.status||'draft'};
  l.intro=autoIntro(l);l.autoI=true;return l}
 function pickRfa(){const f=F.pick=F.pick||{},L=S.rfas.filter(r=>r.status==='signed'&&!r.noLpo&&!lposOf(r).length&&hit(f,r.ref,r.subject,vend(recQ(r)||r))).sort((a,b)=>b.date.localeCompare(a.date));
