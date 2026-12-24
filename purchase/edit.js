@@ -4,7 +4,7 @@ let D=null;
 const STARTS={
  repair:['Repair or replacement','<p>Kindly note that the existing [item] is malfunctioning and requires immediate [repair / replacement] to ensure uninterrupted operation.</p>'],
  amc:['AMC renewal','<p>Kindly note that the Annual Maintenance Contract (AMC) for [system] is due for renewal, as required by [authority].</p><p>The contractor has offered the same rate as last year.</p>'],
- quotes:['Purchase with quotations','<p>Kindly note that we are required to procure [item] for [purpose].</p><p>We have obtained quotations from the following vendors:</p>'],
+ quotes:['Buying an item, with quotations','<p>Kindly note that we are required to procure [item] for [purpose].</p><p>We have obtained quotations from the following vendors:</p>'],
  consult:['Appointment of consultant','<p>Kindly note that we are required to appoint a consultant to obtain [approval / permit] from [authority].</p>'],
  budget:['Budget for works','<p>With reference to the above-mentioned subject, kindly note that we are required to carry out the following works:</p><ol><li>[First item]</li><li>[Second item]</li></ol>']};
 function autoClose(r){const q=recQ(r),a=r.amt===''||r.amt==null?'[amount]':n0(r.amt),b=r.basis==='month'?' per month':r.basis==='year'?' per year':'';
@@ -77,7 +77,7 @@ function pickRfa(){const f=F.pick=F.pick||{},L=S.rfas.filter(r=>r.status==='sign
 function newLpo(rid){if(keep&&O?.rfaId===rid)return drawLpo();if(!can('lpo_make'))return home();if(!rid)return pickRfa();const r=by('rfas',rid);if(!r||r.status!=='signed')return location.hash='rfa/'+rid;side='form';O=wip.get('lpo-'+rid)||fromRfa(r);if(usedNo('lpos',O)){O.no=pad(nextNo('lpos',O.co,O.date));O.ref=lpoRef(O.co,O.no,O.date)}drawLpo()}
 function editLpo(id){if(keep&&O?.id===id)return drawLpo();const l=by('lpos',id);if(!l||l.hist||l.status==='cancelled'||(lLocked(l)?!ME.admin:!can('lpo_make')))return location.hash='lpo/'+id;side='form';O={months:12,items:[],sign:[],...copy(l)};O.autoI=clean(O.intro)===clean(autoIntro(O));drawLpo()}
 function drawLpo(){const l=O,r=by('rfas',l.rfaId),ex=by('lpos',l.id),lk=ex&&lLocked(ex),dr=!ex||ex.status==='draft',y=scrollY;
- main.innerHTML=head(ex?`${lk?'Change':'Edit'} ${e(l.ref)}`:'New local purchase order',`Filled from the signed approval <a href="#rfa/${e(r.id)}">${e(r.ref)}</a>. You can change anything below.`,'','rfa/'+r.id)+(lk?lockBanner('LPO'):'')+seg()+
+ main.innerHTML=head(ex?`${lk?'Change':'Edit'} ${e(l.ref)}`:'New LPO',`Filled from the signed approval <a href="#rfa/${e(r.id)}">${e(r.ref)}</a>. You can change anything below.`,'','rfa/'+r.id)+(lk?lockBanner('LPO'):'')+seg()+
  `<div class="edit" data-side="${side}"><div id="lo" class="noprint">
  <section class="card"><h2>1. Heading</h2><div class="f"><label>LPO number<input id="o_no" inputmode="numeric" value="${e(l.no)}"></label><label>Date<input type="date" id="o_date" value="${l.date}"></label><label class="w">Local Purchase Order for<input id="o_subject" value="${e(l.subject)}"></label><label class="w">Property<input id="o_prop" list="dl-props" value="${e(l.prop)}"></label></div><div id="o_dup"></div></section>
  <section class="card"><h2>2. Vendor and quotation</h2><div class="f"><label class="w">Vendor from the master<input id="o_vendor" list="dl-vendors" value="${e(l.vendor)}"></label><div class="w" id="o_v"></div><label>Quotation number<input id="o_qref" value="${e(l.qref)}"></label><label>Quotation date<input type="date" id="o_qdate" value="${e(l.qdate)}"></label></div>${(r.quotes||[]).some(q=>q.file)?`<div class="acts" style="margin-top:10px">${r.quotes.map(q=>fileLink(q.file,'Quotation, '+q.vendor)).join('')}</div>`:''}</section>
@@ -111,7 +111,7 @@ const A={...DA,
  signout:()=>run(async()=>{await api('logout',{});ME=S=null;location.hash='';signin()}),
  mypw:()=>ask('Change my password',[{k:'old',l:'Current password',t:'password',ac:'current-password',req:1,w:1},{k:'new',l:'New password, at least 8 characters',t:'password',ac:'new-password',req:1},{k:'again',l:'New password again',t:'password',ac:'new-password',req:1}],async v=>{same(v);await api('password',v);toast('Password changed')}),
  csv(){const t='\ufeff'+rowsCsv.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c)&&isNaN(c))c="'"+c;return '"'+c.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=(location.hash.slice(1)||'log')+' log '+today()+'.csv';a.click()},
- user(t){const u=US.find(x=>x.id===+t.dataset.id),r0=u?(ROLES[u.role]!==undefined?u.role:'Custom'):'Purchasing',P=u?u.perms:ROLES.Purchasing;
+ user(t){const u=US.find(x=>x.id===+t.dataset.id),r0=u?(ROLES[roleName(u.role)]!==undefined?roleName(u.role):'Custom'):'RFA and LPO',P=u?u.perms:ROLES['RFA and LPO'];
   const set=()=>{const r=$('#dl_role').value,L=ROLES[r];if(L)for(const p in PERMS)$('#dl_'+p).checked=L.includes(p)};
   ask(u?'Edit '+u.name:'Add a user',[{k:'name',l:'Name',v:u?.name,req:1},...(u?[]:[{k:'username',l:'Login name, no spaces',req:1}]),{k:'role',l:'Role',t:'select',o:Object.keys(ROLES),v:r0,on:set},{k:'h',t:'head',l:'What this person may do'},...Object.entries(PERMS).map(([k,l])=>({k,l,t:'check',v:P.includes(k)})),{k:'admin',l:'Administrator: may do everything, change signed papers with a remark, and manage users',t:'check',v:u?.admin},...(u?[{k:'active',l:'May sign in',t:'check',v:u.active}]:[])],
   async v=>{const r=await op('user.save',{id:u?.id,name:v.name,username:v.username,role:v.role,admin:v.admin,active:u?v.active:true,perms:Object.keys(PERMS).filter(p=>v[p])});if(u?.id===ME.id)await loadAll();if(r.temp)setTimeout(()=>tempPw(r));else toast('Saved')},u?'Save':'Add user')},
@@ -198,4 +198,7 @@ addEventListener('hashchange',()=>{shown=60;render();scrollTo(0,0)});
 async function peek(){if(!ME||!S||document.hidden||$('#dlg').open||busy)return;try{const v=await api('ver');if(v.ver!==S.ver){await loadAll();if(!$('.edit')&&!$('#dlg').open&&document.activeElement?.id!=='f_q'){const y=scrollY;await render();scrollTo(0,y)}}}catch(x){}}
 setInterval(peek,45000);document.addEventListener('visibilitychange',peek);
 async function boot(){try{const m=await api('me');if(m.first)return first();if(!m.user)return signin();if(m.user.must)return mustpw();await loadAll();render()}catch(x){main.innerHTML=`<div class="note r">${e(x.message)}</div><button class="btn" onclick="location.reload()">Try again</button>`}}
-boot();
+/* the welcome screen stays until the papers are read, at least two seconds; a tap closes it sooner */
+const hello=$('#hello'),bye=()=>{hello.classList.add('off');setTimeout(()=>hello.remove(),350)};let ready=false;
+if(hello)hello.onclick=()=>ready&&bye();
+boot().finally(()=>{ready=true;if(hello)setTimeout(bye,Math.max(0,2000-performance.now()))});

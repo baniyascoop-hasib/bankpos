@@ -1,1 +1,1 @@
-window.PA_FILES=["lib.js?v=66e28db7", "papers.js?v=66e28db7", "screens.js?v=66e28db7", "dash.js?v=66e28db7", "edit.js?v=66e28db7"];
+window.PA_FILES=["lib.js?v=f2a17393", "papers.js?v=f2a17393", "screens.js?v=f2a17393", "dash.js?v=f2a17393", "edit.js?v=f2a17393"];

@@ -147,3 +147,10 @@ details summary{cursor:pointer;padding:10px 4px;font-weight:600;color:var(--gree
 @media(max-width:760px){.mt{margin-bottom:12px}.mt h1{font-size:24px}.mt>div:first-child,.mt .acts,.mc{width:100%}.mt .acts .btn{flex:1;justify-content:center}.mc .ms{width:100%}.ms button{min-height:42px}.mc .ms button{flex:1;padding:4px 6px}
  .mh{grid-template-columns:minmax(0,1fr);padding:18px;margin-bottom:12px}.mf{gap:0}.mf button{min-height:44px;grid-template-columns:70px minmax(0,1fr) auto;gap:9px}.mf b{min-width:80px;font-size:15px}.m2,.m3{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
  .mw{grid-template-columns:minmax(0,1fr);gap:0}.mw button,.mw button:first-child,.mw button:nth-child(4){display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:0 8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;min-height:44px}.mw button:first-child{border:0}.mw strong{font-size:28px;grid-row:1/3}.mw small{grid-column:2}.mw .pill{grid-column:3;grid-row:1/3;margin:0}.mw b{margin:0}.mb{height:190px}}
+
+/* welcome screen */
+#hello{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;transition:opacity .3s;animation:hello .3s 25s forwards}#hello.off{opacity:0;pointer-events:none}
+#hello img{margin-bottom:20px}#hello p{margin:0;font-size:20px;color:var(--muted)}#hello b{font-size:clamp(36px,6vw,56px);line-height:1.1;letter-spacing:-.02em;color:var(--green)}#hello small{font-size:15px;max-width:34ch;margin-top:8px}
+#hello i{width:160px;height:4px;border-radius:4px;margin-top:26px;background:linear-gradient(90deg,#000 33%,#168048 33% 66%,#A71930 66%)}
+@keyframes hello{to{opacity:0;visibility:hidden}}
+@media print{#hello{display:none}}
