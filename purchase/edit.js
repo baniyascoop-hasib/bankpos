@@ -41,7 +41,7 @@ function drawEditor(){const r=D,ex=by('rfas',r.id),lk=ex&&rLocked(ex),y=scrollY;
  </div><div class="pv"><div class="zoom" id="pv"></div></div></div>
  <div class="bar noprint">${lk?'<button class="btn p" data-a="rsave">Save the change</button>':ex&&r.status==='sent'?'<button class="btn p" data-a="rsave">Save the changes</button>':`${ex?'':'<button class="btn" data-a="wipe">Clear</button>'}<button class="btn" data-a="draft">Save draft</button><button class="btn p" data-a="send"><span class="dsk">Print and send&nbsp;</span><span class="mob">Send&nbsp;</span>to Chairman</button>`}</div>`;
  live();scrollTo(0,y)}
-function vnote(x,i,act){const v=S.vendors.find(v=>v.name.toLowerCase()===(x.vendor||'').trim().toLowerCase());x.vid=v?.id||'';return !x.vendor?'':v?`<small>${e([v.tel,v.email,v.city].filter(Boolean).join(' | '))||'In the master, no contact details yet'}</small>`:can('vendors')?`<button type="button" class="btn s" data-a="${act}" data-i="${i}">Add “${e(x.vendor)}” to the vendor master</button>`:'<small>Not in the vendor master.</small>'}
+function vnote(x,i,act){const v=S.vendors.find(v=>v.name.toLowerCase()===(x.vendor||'').trim().toLowerCase());x.vid=v?.id||'';return !x.vendor?'':v?`<small>${e([v.tel,v.email,v.city].filter(Boolean).join(' | '))||'In the master, no contact details yet'}</small>${vWarn(v)}`:can('vendors')?`<button type="button" class="btn s" data-a="${act}" data-i="${i}">Add “${e(x.vendor)}” to the vendor master</button>`:'<small>Not in the vendor master.</small>'}
 const PH=h=>h.replace(/\[([^\]<]{1,40})\]/g,'<span class="ph">[$1]</span>');
 function live(){const r=D,q=recQ(r);if(r.autoC){r.close=autoClose(r);const c=$('#e_close');if(c&&document.activeElement!==c)c.innerHTML=clean(r.close)}
  r.quotes.forEach((x,i)=>{const h=vnote(x,i,'qvend'),o=$('#qv_'+i);if(o)o.innerHTML=h});
@@ -140,6 +140,7 @@ function drawPay(){const p=Y,ex=by('pays',p.id),l=p.lpoId?by('lpos',p.lpoId):nul
 function liveP(){const p=Y,l=p.lpoId&&by('lpos',p.lpoId);pySum(p);const v=payV(p),bal=v.total==null?null:r2(v.total-v.before-p.gross);
  if(!l)$('#y_v').innerHTML=vnote(p,0,'pyvend');
  $('#y_sum').innerHTML=!p.gross?'':`<div class="note ${bal!=null&&bal<-.05?'r':'g1'}">${bal!=null&&bal<-.05?(l?'This is more than the balance of the LPO':'The total payment is less than what is already paid plus this payment')+`, by AED ${n2(-bal)}.`:`${n2(p.net)} + VAT ${n2(p.vat)} = <b>AED ${n2(p.gross)}</b>.${bal==null?'':` Balance after this payment: AED ${n2(bal)}.`}`}</div>`;
+ const vv=by('vendors',l?l.vid:p.vid);if(vv?.vat==='no'&&p.vat>0)$('#y_sum').insertAdjacentHTML('beforeend','<div class="note r">This vendor is marked as not registered for VAT, but the invoice has VAT. Check before you pay.</div>');
  $('#pv').innerHTML=paperPay(p);if(!by('pays',p.id))wip.set('pay',p);fit()}
 const pySg=()=>{Y.signers=[...document.querySelectorAll('#y_s .sr')].map(r=>({a:r.querySelector('.sr_a').value.trim(),n:r.querySelector('.sr_n').value}))};
 function pyIn(t){const p=Y,k=t.id.slice(2);let re;if(!p)return;
@@ -165,7 +166,7 @@ const RK=[{k:'remark',l:'Remark, why it is changed',t:'area',req:1,w:1}],WHY={k:
 const R=t=>by('rfas',t.dataset.id),L_=t=>by('lpos',t.dataset.id),PY=t=>by('pays',t.dataset.id);
 const docOn=v=>['invNo','invDate','recv','file'].forEach(k=>$('#dl_'+k).closest('label').style.display=v==='none'?'none':'');
 const invF=p=>[{k:'kind',l:'Type of payment',t:'select',o:KINDS,v:p.kind},{k:'doc',l:'What comes with this request?',t:'select',o:DOCS,v:p.doc||'tax',req:1,on:docOn},{k:'invNo',l:'Invoice or proforma number',v:p.invNo},{k:'invDate',l:'Invoice or proforma date',t:'date',v:p.invDate},{k:'recv',l:'Received on',t:'date',v:p.recv},{k:'net',l:'Amount',t:'number',v:p.vatIn?p.gross:p.net,req:1},{k:'vatp',l:'This amount is',t:'select',o:[['5','Without VAT, add 5%'],['in','Including 5% VAT'],['0','No VAT']],v:p.vatIn?'in':p.id&&!p.vat?'0':'5'},{k:'file',l:p.file?'New invoice file, only to replace it':'Invoice file, PDF or photo *',t:'file',w:1}];
-const A={...DA,
+const A={...DA,...VA,goto(t){location.hash=t.dataset.h},
  print:()=>window.print(),side(t){side=t.dataset.v;$('.edit').dataset.side=side;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===side));fit()},showmore(){shown+=100;render()},
  signout:()=>run(async()=>{await api('logout',{});ME=S=null;location.hash='';signin()}),
  mypw:()=>ask('Change my password',[{k:'old',l:'Current password',t:'password',ac:'current-password',req:1,w:1},{k:'new',l:'New password, at least 8 characters',t:'password',ac:'new-password',req:1},{k:'again',l:'New password again',t:'password',ac:'new-password',req:1}],async v=>{same(v);await api('password',v);toast('Password changed')}),
@@ -180,7 +181,6 @@ const A={...DA,
  phadd:()=>ask('Pair an iPhone',[{k:'user',l:'Whose iPhone is it?',t:'select',w:1,req:1,o:US.filter(u=>u.active).map(u=>[u.id,u.name])}],async v=>{const r=await api('phone/add',{user:+v.user});setTimeout(()=>{const d=$('#dlg');d.innerHTML=`<h2>${e(r.name)}</h2><p>Scan this with the camera of the iPhone and open the link in Safari. Tap Share, then Add to Home Screen. Show it only to this person: it is the key of the phone, and it is shown only once.</p><div style="max-width:340px;margin:auto">${r.qr}</div><div class="acts"><button class="btn p" id="dl_no">Done</button></div>`;$('#dl_no').onclick=()=>d.close();d.showModal()})},'Show the QR code'),
  phoff:t=>ask('Cut off the iPhone of '+t.dataset.n,[],async()=>{await api('phone/off',{id:+t.dataset.id});toast('Cut off')},'Cut off','The phone stops working at once. This person is also signed out on every other device and signs in again there.'),
  verify:()=>run(async()=>{const v=await api('verify');$('#vf').innerHTML=v.ok?`<div class="note g1">All ${v.n} history lines are complete and unbroken, and every record matches its last line.</div>`:`<div class="note r">Something was changed outside the app${v.at?` near ${dT(v.at)}, ${e(v.ref)}`:`: ${v.bad.map(e).join(', ')}`}.</div>`}),
- vend:t=>vendDlg(t.dataset.id?by('vendors',t.dataset.id):{}),
  person(t){const i=t.dataset.i!=null?+t.dataset.i:null,p=i!=null?S.people[i]:{active:true};ask(i!=null?'Edit person':'Add a person',[{k:'name',l:'Name',v:p.name,req:1,w:1},{k:'B',l:'Designation for Baniyas',v:p.B},{k:'R',l:'Designation for Al Resala',v:p.R},{k:'std',l:'Tick automatically on every new RFA',t:'check',v:p.std},{k:'submit',l:'Submits the RFA and signs the LPO',t:'check',v:p.submit},{k:'active',l:'Active employee, show in the lists',t:'check',v:p.active!==false}],async v=>{await op('list.save',{what:'person',i,...v})})},
  persondel(t){const i=+t.dataset.i,p=S.people[i];ask('Delete '+p.name+'?',[],async()=>{await op('list.save',{what:'persondel',i,name:p.name});toast('Deleted')},'Delete','The name disappears from the lists for new papers. Papers already made keep it.')},
  paysign:()=>ask('Payment request, usual signatories',[{k:'L',l:'Who signs, from top to bottom',t:'signers',v:S.paySign}],async v=>{await op('list.save',{what:'paySign',L:v.L})}),
@@ -241,7 +241,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
  if(ev.target.closest('input,a,button,select,label'))return;const g=ev.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 document.addEventListener('mousedown',ev=>{const c=ev.target.closest('[data-cmd]');if(!c)return;ev.preventDefault();const t=$('#'+c.dataset.t);t.focus();document.execCommand(c.dataset.cmd);t.closest('#ed')?edIn(t):loIn(t)});
 document.addEventListener('paste',ev=>{if(ev.target.closest?.('.rt')){ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'))}});
-document.addEventListener('input',ev=>{const t=ev.target;if(t.closest('dialog'))return;if(t.closest('#ed'))edIn(t);else if(t.closest('#lo'))loIn(t);else if(t.closest('#py'))pyIn(t);
+document.addEventListener('input',ev=>{const t=ev.target;if(t.closest('dialog'))return;if(t.closest('#ed'))edIn(t);else if(t.closest('#lo'))loIn(t);else if(t.closest('#py'))pyIn(t);else if(t.closest('#ve'))veIn(t);
  else if(t.closest('.filters')){const k=t.closest('.filters').dataset.f;F[k][t.id.slice(2)]=t.value;shown=60;const pos=t.selectionStart;P[k]();if(t.id==='f_q'){const n=$('#f_q');n.focus();n.setSelectionRange(pos,pos)}else $('#'+t.id).focus()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches?.('[data-go]'))location.hash=ev.target.dataset.go});
 /* the A4 paper is scaled to the space there is; a paper slightly too long for one page is set closer */
@@ -249,10 +249,10 @@ function fit(){const z=$('#pv');if(!z)return;const q=z.querySelector('.paper');i
 let wasPhone=phone();addEventListener('resize',()=>{fit();if(ME&&S&&phone()!==wasPhone&&!$('.edit')&&!$('#dlg').open){wasPhone=phone();render()}});
 
 /* ---------- pages ---------- */
-const P={approvals,orders,payments,vendors,setup};
-const PAR={rfa:'approvals',new:'approvals',edit:'approvals',rfaprint:'approvals',lpo:'orders',lpoprint:'orders',newlpo:'orders',editlpo:'orders',pay:'payments',vendor:'vendors',newpay:'payments',editpay:'payments',req:'payments',history:'',version:'',marks:''};
+const P={report,approvals,orders,payments,vendors,setup};
+const PAR={rfa:'approvals',new:'approvals',edit:'approvals',rfaprint:'approvals',lpo:'orders',lpoprint:'orders',newlpo:'orders',editlpo:'orders',pay:'payments',vendor:'vendors',newvendor:'vendors',editvendor:'vendors',newpay:'payments',editpay:'payments',req:'payments',history:'',version:'',marks:''};
 async function render(){if(!ME||!S)return;const[h,q]=decodeURIComponent(location.hash.slice(1)).split('?'),[a,id,x,y]=h.split('/');lists();nav(PAR[a]??a);
- try{if(P[a])P[a](q);else if(a==='new')editor();else if(a==='edit')editor(id);else if(a==='rfa')rfaFile(id);else if(a==='lpo')lpoFile(id);else if(a==='vendor')vendor(id);else if(a==='newlpo')newLpo(id);else if(a==='editlpo')editLpo(id);else if(a==='newpay')payForm();else if(a==='editpay')payForm(id);else if(a==='req')reqFile(id);
+ try{if(P[a])P[a](q);else if(a==='new')editor();else if(a==='edit')editor(id);else if(a==='rfa')rfaFile(id);else if(a==='lpo')lpoFile(id);else if(a==='vendor')vendor(id);else if(a==='newvendor')vendForm();else if(a==='editvendor')vendForm(id);else if(a==='newlpo')newLpo(id);else if(a==='editlpo')editLpo(id);else if(a==='newpay')payForm();else if(a==='editpay')payForm(id);else if(a==='req')reqFile(id);
   else if(a==='rfaprint'){const r=by('rfas',id);r&&!r.hist?printPage(paperRFA(r),'rfa/'+id,e(r.ref)):home()}else if(a==='lpoprint'){const l=by('lpos',id);l&&!l.hist?printPage(paperLPO(l),'lpo/'+id,e(l.ref)):home()}
   else if(a==='pay'){const p=by('pays',id);p?printPage(paperPay(p),payV(p).go,e(p.ref)):home()}
   else if(a==='more')more();else if(a==='users')await users();else if(a==='phones')await phones();else if(a==='log')await chlog(q);else if(a==='history')await historyPage(id,x);else if(a==='version')await version(id,x,y);else if(a==='marks')await marks(id,x);else home()}
