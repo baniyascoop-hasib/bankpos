@@ -18,10 +18,11 @@ const CATS=['Project','AMC','Operating Maintenance','Operating Expenses','Assets
 const BASIS={once:'One time',month:'Per month',year:'Per year',budget:'Budget amount'};
 const TERMS=['100% upon completion of works','100% advance payment','50% Advance payment\n50% Upon completion of works','30% Advance payment\n40% Progress payment\n30% Upon completion of works','Monthly upon receipt of invoice','Quarterly upon receipt of invoice','As per the attached quotation'];
 const KINDS=['Advance Payment','Interim Progress Payment','Release of 50 % Retention','One Time Payment','Final Pay and Release of Retention','Monthly Payment'];
-const CHECK=['Approved RFA','Approved LPO / Letter of Award','Original Tax Invoice','Progress Payment Certificate - PPC','Annual Maintenance Contract','AMC Related Expenses','Project Expenses','Fixed Assets'];
-const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Enter vendor invoices and prepare payment requests',pay_issue:'Record the transfer or cheque',pay_release:'Record the bank release date',vendors:'Add and edit vendors',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts'};
+const CHECK=['Approved RFA','Approved LPO / Letter of Award','Original Tax Invoice','Progress Payment Certificate - PPC','Annual Maintenance Contract (AMC)','AMC Related Expenses','Project Expenses','Fixed Assets'];
+const PAPERS=CHECK.slice(0,4),EXCAT=CHECK.slice(4),DEPTS=['Projects and Maintenance','IT','Purchase','Finance','Other'];
+const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Make payment requests, with or without an LPO',pay_issue:'Record the transfer or cheque',pay_release:'Record the bank release date',vendors:'Add and edit vendors',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts'};
 const roleName=r=>r==='Purchasing'?'RFA and LPO':r;      /* the name used before */
-const ROLES={'RFA and LPO':['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':['dash'],Custom:null};
+const ROLES={'RFA and LPO':['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],'Payment requests only':['pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':['dash'],Custom:null};
 
 /* ---------- server ---------- */
 let S=null,ME=null;
@@ -54,6 +55,11 @@ const dead=l=>['cancelled','replaced','draft'].includes(l.status);
 const lposOf=r=>S.lpos.filter(l=>l.rfaId===r.id&&!dead(l));
 const paysOf=l=>S.pays.filter(p=>p.lpoId===l.id&&!p.void);
 const ordered=(r,but)=>r2(lposOf(r).reduce((a,l)=>a+(l.id!==but&&net(l)||0),0));
+/* what a payment is for: from its LPO, or from the request itself when there is no LPO */
+const payV=p=>{const l=p.lpoId?by('lpos',p.lpoId):null;return l?{l,co:l.co,go:'lpo/'+l.id,vendor:vend(l),subject:l.subject,prop:l.prop,terms:l.terms||'',total:gross(l),
+ before:r2(paysOf(l).filter(x=>x.id!==p.id&&x.payDate&&(!p.payDate||x.payDate<p.payDate||p.payDate===x.payDate&&x.id<p.id)).reduce((a,x)=>a+x.gross,0))}
+ :{l:null,co:p.co,go:'req/'+p.id,vendor:vend(p),subject:p.subject,prop:p.prop,terms:p.terms||'',total:p.total===''||p.total==null?p.gross:+p.total,before:+p.before||0}};
+const payCat=p=>(p.check||[]).find(c=>EXCAT.includes(c))||'';
 const pStage=p=>p.relOn?4:p.payDate?3:p.subOn?2:p.reqDate?1:0;
 const PST=[['Invoice received','a'],['Request prepared','a'],['With Accounts','b'],['Paid, not released','a'],['Released by bank','g1']];
 const rSt=r=>({draft:['Draft',''],sent:['With Chairman','a'],signed:['Signed','g1'],rejected:['Not approved','r'],cancelled:['Cancelled','r']}[r.status]);
