@@ -20,7 +20,7 @@ const TERMS=['100% upon completion of works','100% advance payment','50% Advance
 const KINDS=['Advance Payment','Interim Progress Payment','Release of 50 % Retention','One Time Payment','Final Pay and Release of Retention','Monthly Payment'];
 const CHECK=['Approved RFA','Approved LPO / Letter of Award','Original Tax Invoice','Progress Payment Certificate - PPC','Annual Maintenance Contract (AMC)','AMC Related Expenses','Project Expenses','Fixed Assets','Operating Expenses'];
 const PAPERS=CHECK.slice(0,4),EXCAT=CHECK.slice(4),DEPTS=['Projects and Maintenance','IT','Purchase','Finance','Other'];
-const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Make payment requests, with or without an LPO',pay_issue:'Record the transfer or cheque',pay_release:'Record the bank release date',vendors:'Add and edit vendors',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts'};
+const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Make payment requests, with or without an LPO',pay_issue:'Accounts: mark payments prepared and signed, and upload the signed payment',pay_release:'Mark payments released, and cleared by the bank',vendors:'Add and edit vendors',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts'};
 const roleName=r=>r==='Purchasing'?'RFA and LPO':r;      /* the name used before */
 const ROLES={'RFA and LPO':['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],'Payment requests only':['pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':['dash'],Custom:null};
 
@@ -60,8 +60,12 @@ const payV=p=>{const l=p.lpoId?by('lpos',p.lpoId):null;return l?{l,co:l.co,go:'l
  before:r2(paysOf(l).filter(x=>x.id!==p.id&&x.payDate&&(!p.payDate||x.payDate<p.payDate||p.payDate===x.payDate&&x.id<p.id)).reduce((a,x)=>a+x.gross,0))}
  :{l:null,co:p.co,go:'req/'+p.id,vendor:vend(p),subject:p.subject,prop:p.prop,terms:p.terms||'',total:p.total===''||p.total==null?p.gross:+p.total,before:+p.before||0}};
 const payCat=p=>(p.check||[]).find(c=>EXCAT.includes(c))||'';
-const pStage=p=>p.relOn?4:p.payDate?3:p.subOn?2:p.reqDate?1:0;
-const PST=[['Invoice received','a'],['Request prepared','a'],['With Accounts','b'],['Paid, not released','a'],['Released by bank','g1']];
+const pStage=p=>p.relOn?6:p.outOn?5:p.paySignOn?4:p.payDate?3:p.subOn?2:p.reqDate?1:0;
+/* what came with the request; a proforma or no invoice means the tax invoice must follow */
+const DOCS=[['tax','Tax invoice'],['pro','Proforma invoice'],['none','Without a tax invoice']],docN=p=>DOCS.find(d=>d[0]===(p.doc||'tax'))[1],OTI='Original Tax Invoice';
+const taxDue=p=>!!p.doc&&p.doc!=='tax'&&!p.taxOn&&!p.void,taxLate=(p,T=today())=>taxDue(p)&&!!p.taxBy&&p.taxBy<T;
+const invT=p=>p.invNo?(p.doc==='pro'?'Proforma ':'')+p.invNo+(p.taxNo?`, tax invoice ${p.taxNo}`:''):p.taxNo||'No invoice yet';
+const PST=[['To be prepared','a'],['Request prepared','a'],['With Accounts','b'],['Payment prepared','a'],['Payment signed','a'],['Released','b'],['Cleared by the bank','g1']];
 const rSt=r=>({draft:['Draft',''],sent:['With Chairman','a'],signed:['Signed','g1'],rejected:['Not approved','r'],cancelled:['Cancelled','r']}[r.status]);
 const lSt=l=>({draft:['Draft',''],issued:['Open','b'],closed:['Closed','g1'],cancelled:['Cancelled','r'],replaced:['Replaced by revision','']}[l.status]);
 const rLocked=r=>r.status==='signed'||r.status==='rejected';

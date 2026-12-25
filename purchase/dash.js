@@ -5,32 +5,34 @@ const dDays=(a,b)=>Math.max(0,Math.round((Date.parse(b.slice(0,10))-Date.parse(a
 const dAED=v=>Math.round(v).toLocaleString('en-US'),dSum=(a,f=x=>x.a)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 const dRfa=(r,w)=>({go:'rfa/'+r.id,ref:r.ref,t:r.subject,s:[vend(recQ(r)||r),r.prop].filter(Boolean).join(', '),a:approved(r),w});
 const dLpo=(l,w,a=net(l))=>({go:'lpo/'+l.id,ref:l.ref,t:l.subject,s:[vend(l),l.prop].filter(Boolean).join(', '),a,w});
-const dPay=(p,w)=>{const v=payV(p);return{go:v.go,ref:p.reqDate?p.ref:`${v.l.ref}, invoice ${p.invNo}`,t:v.subject,s:[v.vendor,v.prop].filter(Boolean).join(', '),a:p.net,w}};
+const dPay=(p,w)=>{const v=payV(p);return{go:v.go,ref:p.reqDate?p.ref:`${v.l.ref}, ${p.invNo?'invoice '+p.invNo:'no invoice yet'}`,t:v.subject,s:[v.vendor,v.prop].filter(Boolean).join(', '),a:p.net,w}};
 /* what is still to pay on one order: the balance while it is open, only its unpaid invoices once it is closed */
-const dDue=l=>{const P=paysOf(l),inv=dSum(P,p=>p.net),pd=dSum(P.filter(p=>p.payDate),p=>p.net);return r2(Math.max(0,(l.status==='issued'?Math.max(net(l)||0,inv):inv)-pd))};
+const dDue=l=>{const P=paysOf(l),inv=dSum(P,p=>p.net),pd=dSum(P.filter(p=>p.outOn),p=>p.net);return r2(Math.max(0,(l.status==='issued'?Math.max(net(l)||0,inv):inv)-pd))};
 function dashData(f=DF,T=today()){const co=x=>!f.co||x.co===f.co,y=T.slice(0,4),m=+T.slice(5,7),from=f.per==='m'?T.slice(0,8)+'01':f.per==='q'?`${y}-${pad(Math.floor((m-1)/3)*3+1,2)}-01`:y+'-01-01',inP=d=>!!d&&d>=from&&d<=T;
- const R=S.rfas.filter(co),L=S.lpos.filter(l=>co(l)&&!dead(l)),ids=new Set(L.map(l=>l.id)),P=S.pays.filter(p=>!p.void&&(p.lpoId?ids.has(p.lpoId):co(p))),X=P.filter(p=>!p.lpoId),xo=X.filter(p=>!p.payDate),xp=X.filter(p=>inP(p.reqDate));
- const ap=R.filter(r=>r.status==='signed'&&inP(r.signedOn)),or=L.filter(l=>inP(l.date)),iv=P.filter(p=>inP(p.recv)),pd=P.filter(p=>inP(p.payDate));
+ const R=S.rfas.filter(co),L=S.lpos.filter(l=>co(l)&&!dead(l)),ids=new Set(L.map(l=>l.id)),P=S.pays.filter(p=>!p.void&&(p.lpoId?ids.has(p.lpoId):co(p))),X=P.filter(p=>!p.lpoId),xo=X.filter(p=>!p.outOn),xp=X.filter(p=>inP(p.reqDate));
+ const ap=R.filter(r=>r.status==='signed'&&inP(r.signedOn)),or=L.filter(l=>inP(l.date)),iv=P.filter(p=>inP(p.recv)),pd=P.filter(p=>inP(p.outOn));
  const open=L.map(l=>({l,d:dDue(l)})).filter(x=>x.d>0),ago=d=>dDays(d||T,T),wt=(t,A,dt,mk)=>({t,L:A.map(x=>({d:ago(dt(x)),x})).sort((a,b)=>b.d-a.d).map(({d,x})=>({...mk(x,`Waiting ${d} ${d===1?'day':'days'}`),d}))}),st=(...s)=>P.filter(p=>s.includes(pStage(p)));
  const wait=[wt('Chairman to sign',R.filter(r=>r.status==='sent'||(r.status==='signed'&&r.resign)),r=>r.resign&&r.status==='signed'?r.amended?.at(-1)?.ts||r.date:r.sentOn||r.date,dRfa),
   wt('LPO to issue',R.filter(r=>r.status==='signed'&&!r.noLpo&&!lposOf(r).length),r=>r.signedOn||r.date,dRfa),
-  wt('Request to prepare',st(0,1),p=>p.recv,dPay),wt('Accounts to pay',st(2),p=>p.subOn,dPay),wt('Bank to release',st(3),p=>p.payDate,dPay)];
- const months=[];for(let i=11;i>=0;i--){const d=new Date(Date.UTC(+y,m-1-i,1)).toISOString().slice(0,7);months.push({k:d,o:dSum(L.filter(l=>l.date.slice(0,7)===d),net),p:dSum(P.filter(p=>p.payDate?.slice(0,7)===d),p=>p.net)})}
+  wt('Signed LPO to upload',L.filter(l=>l.status==='issued'&&!l.hist&&!l.signed),l=>l.date,dLpo),
+  wt('Request to sign and submit',st(0,1),p=>p.recv,dPay),wt('Accounts to prepare payment',st(2),p=>p.subOn,dPay),wt('Payment to be signed',st(3),p=>p.payDate,dPay),wt('Payment to release',st(4),p=>p.paySignOn,dPay),wt('Bank to clear',st(5),p=>p.outOn,dPay)];
+ const months=[];for(let i=11;i>=0;i--){const d=new Date(Date.UTC(+y,m-1-i,1)).toISOString().slice(0,7);months.push({k:d,o:dSum(L.filter(l=>l.date.slice(0,7)===d),net),p:dSum(P.filter(p=>p.outOn?.slice(0,7)===d),p=>p.net)})}
  const group=k=>{const o=new Map();for(const l of or){const n=k(l)||'Not entered';o.set(n,(o.get(n)||0)+(net(l)||0))}for(const p of xp){const n=k(p)||'Not entered';o.set(n,(o.get(n)||0)+p.net)}return[...o].sort((a,b)=>b[1]-a[1])},top=(G,n)=>G.length>n+1?[...G.slice(0,n),[`Others (${G.length-n})`,dSum(G.slice(n),x=>x[1])]]:G;
  const avg=(A,a,b)=>{const D=A.filter(x=>a(x)&&b(x)).map(x=>dDays(a(x),b(x)));return D.length?Math.round(dSum(D,x=>x)/D.length):null},rf=l=>by('rfas',l.rfaId);
  const att=[],add=(t,c,A)=>A.length&&att.push({t,c,L:A}),of=c=>co(by(c[5].startsWith('rfa/')?'rfas':'lpos',c[5].slice(4))||{});
  const G=new Map();for(const c of checks().filter(of)){const k=c[1].replace(/ used \d+ times$/,' used more than once');G.has(k)||G.set(k,[c[0],[]]);G.get(k)[1].push({go:c[5],ref:c[2],t:c[3],s:'',a:c[4],w:k.startsWith('Orders above')?'Above the approval':''})}
  for(const[k,[c,A]]of G)add(k,c,A);
  add('Paper changed after signature','r',[...R.filter(r=>r.amended?.length&&!r.resign).map(r=>dRfa(r,'Changed '+dS(r.amended.at(-1).ts))),...L.filter(l=>l.amended?.length).map(l=>dLpo(l,'Changed '+dS(l.amended.at(-1).ts)))]);
- add('Payment not released by the bank','r',P.filter(p=>p.held&&pStage(p)===3).map(p=>dPay(p,p.held)));
+ {const tx=P.filter(p=>taxDue(p)&&p.subOn);add('Tax invoice promised, not received','r',tx.filter(p=>taxLate(p,T)).map(p=>dPay(p,'Promised for '+dS(p.taxBy))));add('Paid or requested without a tax invoice','a',tx.filter(p=>!taxLate(p,T)).map(p=>dPay(p,p.taxBy?'Promised for '+dS(p.taxBy):'Tax invoice to follow')))}
+ add('Payment not released or not cleared','r',P.filter(p=>p.held&&[4,5].includes(pStage(p))).map(p=>dPay(p,p.held)));
  add('Payment request without an LPO','a',xp.filter(p=>!p.lpoNo).map(p=>dPay(p,p.why)));
  add('No invoice 25 days after the order','a',L.filter(l=>l.status==='issued'&&!paysOf(l).length&&ago(l.date)>25).map(l=>dLpo(l,'Ordered '+dS(l.date))));
  add('Order without an amount','a',L.filter(l=>l.status==='issued'&&net(l)==null).map(l=>dLpo(l,'Ordered '+dS(l.date))));
  add('Largest open orders','',[...open].sort((a,b)=>b.d-a.d).slice(0,3).map(x=>dLpo(x.l,'Still to pay',x.d)));
- return{from,T,due:dSum(open,x=>x.d)+dSum(xo,p=>p.net),nOpen:open.length,nDir:xo.length,inv:dSum(P.filter(p=>!p.payDate),p=>p.net),
-  flow:[{t:'Approved',L:ap.map(r=>dRfa(r,'Signed '+dS(r.signedOn)))},{t:'Ordered',L:or.map(l=>dLpo(l,'Ordered '+dS(l.date)))},{t:'Invoiced',L:iv.map(p=>dPay(p,'Received '+dS(p.recv)))},{t:'Paid',L:pd.map(p=>dPay(p,'Paid '+dS(p.payDate)))}],
-  wait,months,where:top(group(f.by==='cat'?l=>l.invNo?({[EXCAT[0]]:'AMC',[EXCAT[1]]:'AMC',[EXCAT[2]]:'Project',[EXCAT[3]]:'Assets Replacement',[EXCAT[4]]:'Operating Expenses'})[payCat(l)]:rf(l)?.cat||l.cat:l=>l.prop),8),vend:top(group(vend),5),ord:dSum(or,net)+dSum(xp,p=>p.net),
-  speed:[[avg(ap,r=>r.date,r=>r.signedOn),'from RFA made to Chairman’s signature'],[avg(or,l=>rf(l)?.signedOn,l=>l.date),'from signature to LPO'],[avg(pd,p=>p.recv,p=>p.payDate),'from vendor invoice to payment']],att}}
+ return{from,T,due:dSum(open,x=>x.d)+dSum(xo,p=>p.net),nOpen:open.length,nDir:xo.length,inv:dSum(P.filter(p=>!p.outOn),p=>p.net),
+  flow:[{t:'Approved',L:ap.map(r=>dRfa(r,'Signed '+dS(r.signedOn)))},{t:'Ordered',L:or.map(l=>dLpo(l,'Ordered '+dS(l.date)))},{t:'Invoiced',L:iv.map(p=>dPay(p,'Received '+dS(p.recv)))},{t:'Paid',L:pd.map(p=>dPay(p,'Released '+dS(p.outOn)))}],
+  wait,months,where:top(group(f.by==='cat'?l=>l.reqDate?({[EXCAT[0]]:'AMC',[EXCAT[1]]:'AMC',[EXCAT[2]]:'Project',[EXCAT[3]]:'Assets Replacement',[EXCAT[4]]:'Operating Expenses'})[payCat(l)]:rf(l)?.cat||l.cat:l=>l.prop),8),vend:top(group(vend),5),ord:dSum(or,net)+dSum(xp,p=>p.net),
+  speed:[[avg(ap,r=>r.date,r=>r.signedOn),'from RFA made to Chairman’s signature'],[avg(or,l=>rf(l)?.signedOn,l=>l.date),'from signature to LPO'],[avg(pd,p=>p.recv,p=>p.outOn),'from vendor invoice to payment released']],att}}
 function dash(){const D=DG=dashData(),seg=(k,o,l)=>`<div class="ms" role="group" aria-label="${l}">${o.map(([v,t])=>`<button type="button" data-a="dset" data-k="${k}" data-v="${v}" aria-pressed="${DF[k]===v}">${t}</button>`).join('')}</div>`;
  const mine=todos().filter(t=>t[0]==='admin'?ME.admin:can(t[0])),bars=(A,tot,none)=>{const mx=Math.max(1,...A.map(x=>x[1]));return A.length?`<div class="mr">${A.map(([k,v])=>`<div><span>${e(k)}</span><b class="num">${dAED(v)}${tot?` <small>${Math.round(v/tot*100)}%</small>`:''}</b><i><i style="width:${Math.max(0,v/mx*100)}%"></i></i></div>`).join('')}</div>`:`<p class="muted">${none}</p>`};
  const mx=Math.max(1,...D.flow.map(f=>dSum(f.L))),mm=Math.max(0,...D.months.flatMap(m=>[m.o,m.p])),mn=k=>M[+k.slice(5)-1],per={m:'This month',q:'This quarter',y:'This year'}[DF.per],no='No orders in this period yet.';
