@@ -20,9 +20,9 @@ const TERMS=['100% upon completion of works','100% advance payment','50% Advance
 const KINDS=['Advance Payment','Interim Progress Payment','Release of 50 % Retention','One Time Payment','Final Pay and Release of Retention','Monthly Payment'];
 const CHECK=['Approved RFA','Approved LPO / Letter of Award','Original Tax Invoice','Progress Payment Certificate - PPC','Annual Maintenance Contract (AMC)','AMC Related Expenses','Project Expenses','Fixed Assets','Operating Expenses'];
 const PAPERS=CHECK.slice(0,4),EXCAT=CHECK.slice(4),DEPTS=['Projects and Maintenance','IT','Purchase','Finance','Other'];
-const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Make payment requests, with or without an LPO',pay_issue:'Accounts: mark payments prepared and signed, and upload the signed payment',pay_release:'Mark payments released, and cleared by the bank',vendors:'Add and edit vendors, their papers and bank details, and do the supplier check',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts'};
+const PERMS={rfa_make:'Make RFAs, and edit them until they are signed',rfa_sign:'Record the Chairman’s decision and upload the signed RFA',lpo_make:'Make LPOs, and edit them until the signed LPO is attached',lpo_close:'Close, cancel or link LPOs',pay_prep:'Make payment requests, with or without an LPO',pay_issue:'Accounts: mark payments prepared and signed, and upload the signed payment',pay_release:'Mark payments released, and cleared by the bank',vendors:'Add and edit vendors, their papers and bank details, and do the supplier check',lists:'Change signatories and lists',dash:'See the management home screen, with totals and charts',fix:'Change papers after approval or signature, always with a remark, and see the change log'};
 const roleName=r=>r==='Purchasing'?'RFA and LPO':r;      /* the name used before */
-const ROLES={'RFA and LPO':['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],'Payment requests only':['pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':['dash'],Custom:null};
+const ROLES={Admin:['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors','lists','fix'],'RFA and LPO':['rfa_make','rfa_sign','lpo_make','lpo_close','pay_prep','vendors'],'Payment requests only':['pay_prep','vendors'],Accounts:['pay_issue','pay_release'],'Management, view only':['dash'],Custom:null};
 
 /* ---------- server ---------- */
 let S=null,ME=null;
@@ -35,6 +35,7 @@ async function api(path,body,headers){let r,j;const o=body===undefined?{}:{metho
 async function op(name,b){const j=await api('do/'+name,b);for(const[k,d]of j.changed||[]){if(k==='list'){for(const x in d)if(x!=='id'&&x!=='rev')S[x]=d[x]}else{const i=S[k].findIndex(x=>x.id===d.id);i<0?S[k].push(d):S[k][i]=d}}S.ver=j.ver;return j}
 async function loadAll(){if(window.PA_LOGOS)await PA_LOGOS();S=await api('data');ME=S.me}
 async function upload(f){if(f.size>30*1048576)throw new Err('The file is larger than 30 MB.');return api('file',f,{'X-Name':encodeURIComponent(f.name),'Content-Type':'application/octet-stream'})}
+const myRole=()=>ME.admin?'Super Admin':roleName(ME.role);
 const can=(...p)=>!!ME&&(ME.admin||p.some(x=>ME.perms.includes(x)));
 const fileLink=(f,t)=>!f?'':f.key?`<a class="btn s" target="_blank" rel="noopener" href="/api/file/${e(f.key)}">${e(t||f.name)}</a>`:f.scan?`<a class="btn s" target="_blank" rel="noopener" href="/api/scan/${e(f.scan)}">${e(t||'Open scan')}</a>`:'';
 const ACC='accept="application/pdf,image/jpeg,image/png"';
